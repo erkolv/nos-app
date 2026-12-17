@@ -2,8 +2,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useTable } from '../hooks/useTable'
 import { C, Icons, Modal, Field, Input, Btn, Select } from './ui'
-import { useState, useEffect } from 'react'
-import { supabase } from '../lib/supabase'
+import { useState } from 'react'
 
 // ─── BOTTOM NAV ──────────────────────────────────────────────────────────────
 const NAV = [
@@ -11,6 +10,7 @@ const NAV = [
   { path: '/agenda',     Icon: Icons.Cal,   label: 'Agenda'      },
   { path: '/objetivos',  Icon: Icons.Star,  label: 'Objetivos'   },
   { path: '/financeiro', Icon: Icons.Card,  label: 'Financeiro'  },
+  { path: '/casa',       Icon: Icons.SmartHome, label: 'Casa'    },
   { path: '/mais',       Icon: Icons.More,  label: 'Mais'        },
 ]
 
@@ -63,29 +63,20 @@ export function BottomNav() {
 
 // ─── TOP BAR ─────────────────────────────────────────────────────────────────
 export function TopBar() {
-  const { profile, partner, coupleId } = useAuth()
+  const { profile, partner } = useAuth()
   const [searchOpen, setSearchOpen] = useState(false)
-  const [smartOpen, setSmartOpen]   = useState(false)
+  const navigate = useNavigate()
   const [notifsOpen, setNotifsOpen] = useState(false)
 
   // notificações reais — geradas dinamicamente
   const { data: vaccines }    = useTable('pet_vaccines')
   const { data: racaoRows }   = useTable('rac_data')
   const { data: fixedBills }  = useTable('fixed_bills')
-  const { data: checklist }   = useTable('checklist_items')
   const { data: messages }    = useTable('messages')
   const [dismissed, setDismissed] = useState(() => {
     try { return JSON.parse(localStorage.getItem('nos_dismissed_notifs') || '[]') }
     catch { return [] }
   })
-  const [weddingDate, setWeddingDate] = useState(null)
-
-  useEffect(() => {
-    if (!coupleId) return
-    supabase.from('couples').select('wedding_date').eq('id', coupleId).single()
-      .then(({ data }) => { if (data?.wedding_date) setWeddingDate(data.wedding_date) })
-  }, [coupleId])
-
   // gera notificações dinamicamente
   const notifs = (() => {
     const list = []
@@ -118,16 +109,6 @@ export function TopBar() {
         list.push({ id: `bill_${b.id}`, icon: '💳', bg: '#FEE8E2', title: `${b.name} vence em ${daysLeft === 0 ? 'hoje' : `${daysLeft} dia${daysLeft !== 1 ? 's' : ''}`}`, sub: `R$ ${Number(b.amount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` })
       }
     })
-
-    // contagem casamento
-    if (weddingDate) {
-      const dl = Math.max(0, Math.floor((new Date(weddingDate + 'T12:00') - now) / 86400000))
-      const clDone = checklist.filter(i => i.done).length
-      const clPct  = checklist.length > 0 ? Math.round(clDone / checklist.length * 100) : 0
-      if (dl > 0 && dl <= 180) {
-        list.push({ id: `wed_${weddingDate}`, icon: '💍', bg: '#E8F0FE', title: `${dl} dias para o casamento`, sub: `Checklist: ${clPct}% · ${checklist.length - clDone} pendentes` })
-      }
-    }
 
     // recados novos (últimas 24h)
     const oneDayAgo = new Date(now - 86400000)
@@ -186,14 +167,13 @@ export function TopBar() {
             {hasNotifs && <span style={{ position: 'absolute', top: 5, right: 5, width: 8, height: 8, borderRadius: '50%', background: C.err, border: `2px solid ${C.bg}` }} />}
           </div>
           <IconBtn onClick={() => setSearchOpen(true)}><Icons.Search /></IconBtn>
-          <IconBtn onClick={() => setSmartOpen(true)} style={{ background: 'linear-gradient(135deg,#1A1A18,#0E3060)' }}>
+          <IconBtn onClick={() => navigate('/casa')} style={{ background: 'linear-gradient(135deg,#1A1A18,#0E3060)' }}>
             <span style={{ color: C.lime }}><Icons.SmartHome /></span>
           </IconBtn>
         </div>
       </header>
 
       <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
-      <SmartModal  open={smartOpen}  onClose={() => setSmartOpen(false)} />
       <NotifModal  open={notifsOpen} onClose={() => setNotifsOpen(false)} notifs={notifs} onDismiss={dismiss} onClearAll={clearAll} />
     </>
   )
@@ -280,51 +260,6 @@ function SearchModal({ open, onClose }) {
           ))}
         </div>
       )}
-    </Modal>
-  )
-}
-
-// ─── SMART HOME MODAL ────────────────────────────────────────────────────────
-function SmartModal({ open, onClose }) {
-  const [sala, setSala]   = useState(true)
-  const [ar, setAr]       = useState(true)
-
-  return (
-    <Modal open={open} onClose={onClose} title="🏠 Casa Inteligente">
-      <p style={{ fontSize: 12, color: C.muted, marginBottom: 16 }}>Controle integrado — visualize e controle de dentro do nós</p>
-      <div style={{
-        background: 'linear-gradient(135deg,#1A1A18,#0E3060)',
-        borderRadius: 20, padding: 18, marginBottom: 12
-      }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <div>
-            <div style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 2 }}>Status da casa</div>
-            <div style={{ fontSize: 15, fontWeight: 800, color: '#fff' }}>Gabi em casa 🏠</div>
-          </div>
-          <div style={{ width: 10, height: 10, borderRadius: '50%', background: C.lime, boxShadow: `0 0 8px ${C.lime}` }} />
-        </div>
-        {[
-          { icon: '💡', label: 'Sala',    val: sala ? 'ON' : 'OFF',    toggle: () => setSala(v => !v), on: sala },
-          { icon: '❄️', label: 'Ar',      val: ar   ? '23°C' : 'OFF',  toggle: () => setAr(v => !v),   on: ar   },
-          { icon: '🔒', label: 'Porta',   val: 'Fechada ✓',             on: true  },
-          { icon: '📷', label: 'Câmeras', val: '2 online',              on: true  },
-        ].map(d => (
-          <div key={d.label} onClick={d.toggle} style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            padding: '9px 12px', background: 'rgba(255,255,255,0.07)',
-            borderRadius: 12, marginBottom: 7, cursor: d.toggle ? 'pointer' : 'default'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 16 }}>{d.icon}</span>
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#fff' }}>{d.label}</span>
-            </div>
-            <span style={{ fontSize: 12, fontWeight: 800, color: d.on ? C.lime : 'rgba(255,255,255,0.3)' }}>{d.val}</span>
-          </div>
-        ))}
-      </div>
-      <Btn style={{ width: '100%', justifyContent: 'center', borderRadius: 14, padding: 13, fontSize: 13 }}>
-        Abrir app completo →
-      </Btn>
     </Modal>
   )
 }
