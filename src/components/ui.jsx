@@ -1,7 +1,7 @@
 // ─── TOKENS ──────────────────────────────────────────────────────────────────
 export const C = {
-  bg:'#F5F5F0', white:'#FFFFFF', black:'#0E0E0C', lime:'#CEFF00',
-  dark:'#1A1A18', mid:'#2E2E2C', muted:'rgba(14,14,12,0.42)',
+  bg:'#E9EAEE', white:'#FFFFFF', black:'#151515', lime:'#FFFFFF',
+  dark:'#1A1A18', mid:'#2E2E2C', muted:'rgba(17,17,17,0.5)',
   border:'rgba(14,14,12,0.08)', ok:'#2ECC71', warn:'#FF9F0A',
   err:'#E03A2E', info:'#5AC8FA', blue:'#2A5AC0',
 }
@@ -25,7 +25,7 @@ export function Card({ children, style, variant='white', onClick, className }) {
   const bg = {white:C.white,dark:C.black,lime:C.lime,warm:'#FAFAF6',blue:'#C5E8F0'}[variant]
   const border = (variant==='dark'||variant==='lime'||variant==='blue') ? 'none' : `1px solid ${C.border}`
   return (
-    <div className={className} onClick={onClick} style={{background:bg,border,borderRadius:24,padding:18,marginBottom:10,cursor:onClick?'pointer':'default',...style}}>
+    <div className={className} onClick={onClick} style={{background:variant==='white'?'rgba(255,255,255,.38)':bg,border:variant==='white'?'none':border,boxShadow:variant==='white'?'0 1px 0 rgba(255,255,255,.95) inset,0 0 0 1px rgba(255,255,255,.55) inset,0 18px 40px rgba(40,50,80,.10),0 2px 6px rgba(40,50,80,.06)':undefined,backdropFilter:variant==='white'?'blur(28px) saturate(185%)':undefined,WebkitBackdropFilter:variant==='white'?'blur(28px) saturate(185%)':undefined,borderRadius:26,padding:18,marginBottom:10,cursor:onClick?'pointer':'default',...style}}>
       {children}
     </div>
   )

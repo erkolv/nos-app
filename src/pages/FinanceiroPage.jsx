@@ -408,9 +408,9 @@ function ConsumosTab() {
   }
 
   const UTIL_CFG = {
-    Energia:  {ic:'⚡',unit:'kWh',bg:'#1A1A18',textC:'#fff',barC:'#CEFF00',mutedC:'rgba(255,255,255,.3)'},
+    Energia:  {ic:'⚡',unit:'kWh',bg:'#1A1A18',textC:'#fff',barC:'#FFFFFF',mutedC:'rgba(255,255,255,.3)'},
     Água:     {ic:'💧',unit:'m³', bg:'#fff',   textC:'#0E0E0C',barC:'#5AC8FA',mutedC:'rgba(14,14,12,.42)',border:true},
-    Internet: {ic:'🌐',unit:'Mb', bg:'#CEFF00',textC:'#0E0E0C',barC:'#0E0E0C',mutedC:'rgba(14,14,12,.45)'},
+    Internet: {ic:'🌐',unit:'Mb', bg:'#FFFFFF',textC:'#0E0E0C',barC:'#0E0E0C',mutedC:'rgba(14,14,12,.45)'},
     Gás:      {ic:'🔥',unit:'%',  bg:'#2E2E2C',textC:'#fff',  barC:'#FF9F0A',mutedC:'rgba(255,255,255,.3)'},
   }
   const types = ['Energia','Água','Internet','Gás']
@@ -442,14 +442,14 @@ function ConsumosTab() {
             const rec = last(type)
             const tr  = trend(type)
             const hist= history(type)
-            const isDark = cfg.bg!=='#fff'&&cfg.bg!=='#CEFF00'
-            const isLime = cfg.bg==='#CEFF00'
+            const isDark = cfg.bg!=='#fff'&&cfg.bg!=='#FFFFFF'
+            const isLime = cfg.bg==='#FFFFFF'
             const maxV = Math.max(...data.filter(r=>r.type===type).map(r=>r.value||0),1)
             const barPct = rec?Math.round((rec.value||0)/maxV*100):0
 
             return (
               <div key={type} style={{borderRadius:20,padding:15,background:cfg.bg,border:cfg.border?`1px solid ${C.border}`:'none',position:'relative',overflow:'hidden'}}>
-                {tr&&<span style={{position:'absolute',top:10,right:10,fontSize:9,fontWeight:800,padding:'1px 6px',borderRadius:100,background:isDark?(tr.up?'rgba(224,58,46,.2)':'rgba(206,255,0,.18)'):(tr.up?'#FEEEE8':'#E8F5ED'),color:isDark?(tr.up?'#FF6B6B':'#CEFF00'):(tr.up?'#C04020':'#1a7a3e')}}>{tr.up?'↑':'↓'} {tr.pct}%</span>}
+                {tr&&<span style={{position:'absolute',top:10,right:10,fontSize:9,fontWeight:800,padding:'1px 6px',borderRadius:100,background:isDark?(tr.up?'rgba(224,58,46,.2)':'rgba(206,255,0,.18)'):(tr.up?'#FEEEE8':'#E8F5ED'),color:isDark?(tr.up?'#FF6B6B':'#FFFFFF'):(tr.up?'#C04020':'#1a7a3e')}}>{tr.up?'↑':'↓'} {tr.pct}%</span>}
                 {!rec&&<span style={{position:'absolute',top:10,right:10,fontSize:9,fontWeight:700,padding:'1px 6px',borderRadius:100,background:'rgba(14,14,12,.1)',color:cfg.mutedC}}>Sem dados</span>}
                 <div style={{fontSize:17,marginBottom:6}}>{cfg.ic}</div>
                 <div style={{fontSize:9,fontWeight:700,textTransform:'uppercase',letterSpacing:'.5px',color:cfg.mutedC,marginBottom:2}}>{type}</div>

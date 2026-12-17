@@ -30,7 +30,7 @@ export function BottomNav() {
     }}>
       <div style={{
         display: 'flex', gap: 3,
-        background: 'rgba(245,245,240,0.72)',
+        background: 'rgba(255,255,255,0.45)',
         backdropFilter: 'blur(32px) saturate(180%)',
         WebkitBackdropFilter: 'blur(32px) saturate(180%)',
         borderRadius: 100, padding: '6px 8px',
@@ -139,7 +139,7 @@ export function TopBar() {
     <>
       <header style={{
         position: 'sticky', top: 0, zIndex: 400,
-        background: 'rgba(245,245,240,0.96)',
+        background: 'rgba(233,234,238,0.7)',
         backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)',
         borderBottom: `1px solid rgba(14,14,12,0.08)`,
         padding: '12px 18px',

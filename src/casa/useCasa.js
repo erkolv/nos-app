@@ -14,7 +14,7 @@ export function useCasa() {
   const [devices, setDevices] = useState([])
   const [devErr, setDevErr] = useState('')
   const [weather, setWeather] = useState(null)
-  const [house, setHouse] = useState({ pin_hash: '', pet_slots: DEFAULT_SLOTS, accent: '#CEFF00' })
+  const [house, setHouse] = useState({ pin_hash: '', pet_slots: DEFAULT_SLOTS, accent: '#FFFFFF' })
   const { data: pets } = useTable('pets')
   const { data: meals, insert: addMeal, remove: delMeal } = useTable('pet_meals')
   const { data: messages, insert: addMsg } = useTable('messages')
@@ -29,7 +29,7 @@ export function useCasa() {
   const loadHouse = useCallback(async () => {
     if (!coupleId) return
     const { data } = await supabase.from('house_settings').select('*').eq('couple_id', coupleId).maybeSingle()
-    if (data && alive.current) setHouse({ pin_hash: data.pin_hash || '', pet_slots: data.pet_slots?.length ? data.pet_slots : DEFAULT_SLOTS, accent: data.accent || '#CEFF00' })
+    if (data && alive.current) setHouse({ pin_hash: data.pin_hash || '', pet_slots: data.pet_slots?.length ? data.pet_slots : DEFAULT_SLOTS, accent: data.accent || '#FFFFFF' })
   }, [coupleId])
 
   useEffect(() => {

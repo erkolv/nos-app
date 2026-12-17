@@ -868,7 +868,7 @@ function CheckinTab() {
         <div style={{ display:'flex', gap:16 }}>
           {[['Você', !!myAnswer],['Parceiro(a)', !!partnerAnswer]].map(([nm,done]) => (
             <span key={nm} style={{ display:'flex', alignItems:'center', gap:6, fontSize:12, fontWeight:600, color: done?'rgba(255,255,255,.7)':'rgba(255,255,255,.4)' }}>
-              <span style={{ width:8, height:8, borderRadius:'50%', background: done?'#CEFF00':'rgba(255,255,255,.2)', display:'inline-block' }} />
+              <span style={{ width:8, height:8, borderRadius:'50%', background: done?'#FFFFFF':'rgba(255,255,255,.2)', display:'inline-block' }} />
               {nm} {done?'✓':'pendente'}
             </span>
           ))}
@@ -975,7 +975,7 @@ function Segmented({ options, value, onChange, wrap }) {
       {options.map(o => (
         <button key={o} onClick={() => onChange(o)} style={{
           padding:'7px 12px', borderRadius:100, border:`1.5px solid ${value===o?'#0E0E0C':'rgba(14,14,12,.1)'}`,
-          background: value===o?'#0E0E0C':'transparent', color: value===o?'#CEFF00':'#0E0E0C',
+          background: value===o?'#0E0E0C':'transparent', color: value===o?'#FFFFFF':'#0E0E0C',
           fontSize:11, fontWeight:700, cursor:'pointer', whiteSpace:'nowrap',
         }}>{o}</button>
       ))}
