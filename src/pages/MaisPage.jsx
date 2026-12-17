@@ -542,15 +542,10 @@ function PerfilTab() {
   const fileRefE = useRef()
   const fileRefG = useRef()
   const [coupleCode, setCoupleCode] = useState(null)
-  const [weddingDate, setWeddingDate] = useState('')
   const [copied, setCopied]   = useState(false)
   const [editName, setEditName] = useState(false)
   const [name, setName]       = useState('')
   const [saving, setSaving]   = useState(false)
-  const [togCas, setTogCas] = useState(() => {
-    try { return localStorage.getItem('nos_show_wedding') !== 'false' }
-    catch { return true }
-  })
   const [togPet, setTogPet]   = useState(true)
   const [togContas, setTogContas] = useState(true)
   const [profiles, setProfiles] = useState([])
@@ -558,9 +553,9 @@ function PerfilTab() {
   // carrega dados
   useEffect(() => {
     if (!coupleId) return
-    supabase.from('couples').select('invite_code,wedding_date').eq('id',coupleId).single()
+    supabase.from('couples').select('invite_code').eq('id',coupleId).single()
       .then(({data}) => {
-        if (data) { setCoupleCode(data.invite_code); if(data.wedding_date) setWeddingDate(data.wedding_date) }
+        if (data) { setCoupleCode(data.invite_code) }
       })
     supabase.from('profiles').select('*').eq('couple_id',coupleId)
       .then(({data}) => { if(data) setProfiles(data) })
@@ -573,13 +568,6 @@ function PerfilTab() {
     setSaving(true)
     await updateProfile({ name: name.trim() })
     setSaving(false); setEditName(false)
-  }
-
-  async function saveWedding() {
-    if (!weddingDate||!coupleId) return
-    const { error } = await supabase.from('couples').update({ wedding_date: weddingDate }).eq('id', coupleId)
-    if (!error) alert('✓ Data do casamento salva! Volte à home para ver a contagem regressiva atualizada.')
-    else alert('Erro ao salvar: ' + error.message)
   }
 
   async function uploadAvatar(file, userId) {
@@ -671,27 +659,12 @@ function PerfilTab() {
           </div>
           <Btn variant="secondary" size="sm" onClick={copy}><Icons.Edit/> {copied?'Copiado!':'Copiar'}</Btn>
         </div>
-        <Field label="Data do casamento">
-          <div style={{display:'flex',gap:8}}>
-            <Input type="date" value={weddingDate} onChange={setWeddingDate} style={{fontSize:12}}/>
-            <Btn onClick={saveWedding} disabled={!weddingDate} style={{padding:'9px 14px',fontSize:12,flexShrink:0}}>Salvar</Btn>
-          </div>
-        </Field>
-        <p style={{fontSize:11,color:C.muted,marginTop:-8}}>Usada na contagem regressiva da home.</p>
       </Card>
 
       {/* Config */}
       <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'.5px',color:C.muted,marginBottom:8}}>Configurações</div>
       <Card style={{marginBottom:12}}>
         {[
-          ['Módulo Casamento','Visível no app e home',togCas,()=>{
-            const next = !togCas
-            setTogCas(next)
-            try {
-              localStorage.setItem('nos_show_wedding', String(next))
-              window.dispatchEvent(new Event('storage'))
-            } catch {}
-          }],
           ['Notificações pets','Vacinas, ração, consultas',togPet,()=>setTogPet(v=>!v)],
           ['Notificações de contas','3 dias antes do vencimento',togContas,()=>setTogContas(v=>!v)],
         ].map(([nm,sub,val,fn],i,arr)=>(
@@ -701,8 +674,8 @@ function PerfilTab() {
           </div>
         ))}
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'11px 0'}}>
-          <div><div style={{fontSize:13,fontWeight:600}}>Casa Inteligente</div><div style={{fontSize:11,color:C.muted}}>Integração futura</div></div>
-          <Tag bg="#E8F0FE" color="#2A5AC0">Em breve</Tag>
+          <div><div style={{fontSize:13,fontWeight:600}}>Casa Inteligente</div><div style={{fontSize:11,color:C.muted}}>Luzes, portão, câmeras e Jarvis</div></div>
+          <Tag bg="#E3F6EA" color="#1f9d55">Na aba Casa</Tag>
         </div>
       </Card>
 
