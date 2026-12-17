@@ -4,7 +4,7 @@ import { useTable } from '../hooks/useTable'
 import { supabase } from '../lib/supabase'
 import { C, brl, Card, Btn, Input, Field, Modal, Tag, Checkbox, Icons, Grid2, Spinner } from '../components/ui'
 import { PageShell } from '../components/Layout'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 const DAYS   = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']
 const MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro']
@@ -158,7 +158,13 @@ export default function HomePage() {
 
   // Dados reais do Supabase
   const { data: messages, loading: mLoad, insert: mInsert, update: mUpdate, remove: mRemove, refetch: mRefetch } = useTable('messages')
-  const { data: tasks, update: updTask } = useTable('tasks')
+  const { data: tasks, update: updTask, refetch: refetchTasks } = useTable('tasks')
+  // volta para a Home (ou reabre o app) e a lista de tarefas é recarregada
+  useEffect(() => {
+    const f = () => { if (!document.hidden) refetchTasks() }
+    document.addEventListener('visibilitychange', f); window.addEventListener('focus', f)
+    return () => { document.removeEventListener('visibilitychange', f); window.removeEventListener('focus', f) }
+  }, [refetchTasks])
   const { data: appointments } = useTable('appointments', 'scheduled_at')
   const { data: pets } = useTable('pets')
   const { data: racaoRows } = useTable('rac_data')

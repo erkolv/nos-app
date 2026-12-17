@@ -96,7 +96,8 @@ function TarefasTab() {
 
   async function save() {
     if (!form.title.trim()) return
-    await insert({ ...form, done: false })
+    const { error } = await insert({ ...form, title: form.title.trim(), done: false })
+    if (error) { alert('Não consegui salvar a tarefa: ' + error.message); return }
     setForm({ title: '', responsible: 'Ambos', recurrent: false })
     setOpen(false)
   }
