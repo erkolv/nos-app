@@ -9,7 +9,6 @@ export function AgendaPage() {
   const TABS = [
     { id: 'compromissos', label: 'Compromissos' },
     { id: 'tarefas',      label: 'Tarefas'      },
-    { id: 'casamento',    label: '💍 Casamento'  },
     { id: 'viagens',      label: '✈️ Viagens'    },
     { id: 'mercado',      label: '🛒 Mercado'    },
   ]
@@ -19,7 +18,6 @@ export function AgendaPage() {
       <SubTabs tabs={TABS} active={tab} onChange={setTab} />
       {tab === 'compromissos' && <CompromissosTab />}
       {tab === 'tarefas'      && <TarefasTab />}
-      {tab === 'casamento'    && <CasamentoTab />}
       {tab === 'viagens'      && <ViagensTab />}
       {tab === 'mercado'      && <MercadoTab />}
     </PageShell>

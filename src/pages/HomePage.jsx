@@ -2,9 +2,9 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useTable } from '../hooks/useTable'
 import { supabase } from '../lib/supabase'
-import { C, brl, daysLeft, Card, Btn, Input, Field, Modal, Tag, Checkbox, Icons, Grid2, Spinner } from '../components/ui'
+import { C, brl, Card, Btn, Input, Field, Modal, Tag, Checkbox, Icons, Grid2, Spinner } from '../components/ui'
 import { PageShell } from '../components/Layout'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 
 const DAYS   = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']
 const MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro']
@@ -148,43 +148,18 @@ function UtilCards({ utilReadings, navigate }) {
   )
 }
 
+import { HomeCasaCard } from '../casa/HomeCasaCard'
+
 export default function HomePage() {
   const navigate = useNavigate()
   const { profile, partner, coupleId } = useAuth()
   const [period, setPeriod] = useState('Mensal')
-  const [showWedding, setShowWedding] = useState(() => {
-    try { return localStorage.getItem('nos_show_wedding') !== 'false' }
-    catch { return true }
-  })
-
-  // escuta mudanças do toggle no perfil
-  useEffect(() => {
-    function onStorage() {
-      try { setShowWedding(localStorage.getItem('nos_show_wedding') !== 'false') }
-      catch {}
-    }
-    window.addEventListener('storage', onStorage)
-    // também verifica ao montar
-    try { setShowWedding(localStorage.getItem('nos_show_wedding') !== 'false') } catch {}
-    return () => window.removeEventListener('storage', onStorage)
-  }, [])
-  const [weddingDate, setWeddingDate] = useState(null)
-
-  // Busca data do casamento do Supabase
-  useEffect(() => {
-    if (!coupleId) return
-    supabase.from('couples').select('wedding_date').eq('id', coupleId).single()
-      .then(({ data }) => { if (data?.wedding_date) setWeddingDate(data.wedding_date) })
-  }, [coupleId])
-
-  const dl = daysLeft(weddingDate)
   const now = new Date()
 
   // Dados reais do Supabase
   const { data: messages, loading: mLoad, insert: mInsert, update: mUpdate, remove: mRemove, refetch: mRefetch } = useTable('messages')
   const { data: tasks, update: updTask } = useTable('tasks')
   const { data: appointments } = useTable('appointments', 'scheduled_at')
-  const { data: checklist } = useTable('checklist_items')
   const { data: pets } = useTable('pets')
   const { data: racaoRows } = useTable('rac_data')
   const { data: petVaccines } = useTable('pet_vaccines')
@@ -203,10 +178,6 @@ export default function HomePage() {
   // Tarefas
   const pending = tasks.filter(t => !t.done)
   const done    = tasks.filter(t =>  t.done)
-
-  // Checklist
-  const clDone = checklist.filter(i => i.done).length
-  const clPct  = checklist.length > 0 ? Math.round(clDone/checklist.length*100) : 0
 
   // Compromissos de hoje
   const todayStr = now.toISOString().slice(0,10)
@@ -448,20 +419,9 @@ export default function HomePage() {
         )}
       </Card>
 
-      {/* ── CASAMENTO + PET ── */}
-      <div style={{display:'grid',gridTemplateColumns:showWedding?'1fr 1fr':'1fr',gap:10,marginBottom:10}}>
-        {showWedding && (
-          <Card style={{cursor:'pointer',marginBottom:0}} onClick={()=>navigate('/agenda')}>
-            <div style={{fontSize:20,marginBottom:7}}>💍</div>
-            <div style={{fontSize:14,fontWeight:800,marginBottom:2}}>Casamento</div>
-            <div style={{fontSize:11,color:C.muted,marginBottom:8}}>
-              {weddingDate ? `${dl} dias · ${clPct}% feito` : 'Configure a data no perfil'}
-            </div>
-            <div style={{height:4,background:C.border,borderRadius:100,overflow:'hidden'}}>
-              <div style={{height:'100%',width:`${clPct}%`,background:C.black,borderRadius:100}}/>
-            </div>
-          </Card>
-        )}
+      {/* ── PET + CASA ── */}
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:10}}>
+        <HomeCasaCard onClick={()=>navigate('/casa')} />
         {/* Clique no pet vai para aba pet */}
         <Card style={{cursor:'pointer',marginBottom:0}} onClick={()=>navigate('/mais',{state:{tab:'pet'}})}>
           {pets.length === 0 ? (
@@ -509,32 +469,6 @@ export default function HomePage() {
 
       {/* ── UTILIDADES — dados reais ── */}
       <UtilCards utilReadings={utilReadings} navigate={navigate}/>
-
-      {/* ── COUNTDOWN ── */}
-      <Card variant="dark">
-        <div style={{fontSize:10,fontWeight:700,letterSpacing:'.7px',textTransform:'uppercase',color:'rgba(255,255,255,0.3)',marginBottom:3}}>Contagem regressiva</div>
-        {weddingDate ? (
-          <>
-            <div style={{fontSize:44,fontWeight:900,letterSpacing:'-3px',color:C.lime,lineHeight:1,marginBottom:2}}>{dl}</div>
-            <div style={{fontSize:11,fontWeight:500,color:'rgba(255,255,255,0.35)',marginBottom:14}}>
-              dias para o casamento · {new Date(weddingDate+'T12:00').toLocaleDateString('pt-BR')}
-            </div>
-            <div style={{display:'flex',gap:7}}>
-              {[['Semanas',Math.floor(dl/7)],['Meses',Math.floor(dl/30)],['Pendentes',checklist.length-clDone]].map(([lbl,n])=>(
-                <div key={lbl} style={{flex:1,background:lbl==='Pendentes'?'rgba(206,255,0,.1)':'rgba(255,255,255,.07)',borderRadius:13,padding:'10px 8px',textAlign:'center'}}>
-                  <div style={{fontSize:18,fontWeight:900,color:lbl==='Pendentes'?C.lime:'#fff',letterSpacing:'-.8px'}}>{n}</div>
-                  <div style={{fontSize:8,fontWeight:700,letterSpacing:'.7px',textTransform:'uppercase',color:'rgba(255,255,255,0.3)',marginTop:2}}>{lbl}</div>
-                </div>
-              ))}
-            </div>
-          </>
-        ) : (
-          <div style={{textAlign:'center',padding:'16px 0'}}>
-            <p style={{color:'rgba(255,255,255,.4)',fontSize:13,margin:'0 0 12px'}}>Configure a data do casamento</p>
-            <Btn size="sm" onClick={()=>navigate('/mais',{state:{tab:'perfil'}})}>Configurar no Perfil →</Btn>
-          </div>
-        )}
-      </Card>
 
       {/* ── TAREFAS com pendentes e concluídas ── */}
       <Card>
