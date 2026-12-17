@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { PageShell } from '../components/Layout'
-import { SecHead, Btn } from '../components/ui'
 import { useCasa } from './useCasa'
 import { ClimaCard, SegurancaCard, LuzesCard, ValentimCard, JarvisSheet, AjustesCard, I } from './Blocks'
 
@@ -21,8 +20,15 @@ export default function CasaPage() {
   const [toast, toastNode] = useToast()
   return (
     <PageShell>
-      <SecHead title="Casa" subtitle="Luzes, portão, câmeras, pet e o Jarvis"
-        action={<Btn onClick={() => setChat(true)}>{I.spark}Jarvis</Btn>} />
+      <div className="casa-bg" />
+      <div className="casa-scope">
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 22 }}>
+        <div>
+          <h2 style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-1px', margin: 0, lineHeight: 1.08 }}>Casa</h2>
+          <p style={{ color: 'rgba(17,17,17,.5)', fontSize: 14, fontWeight: 500, margin: '6px 0 0' }}>Luzes, portão, câmeras e o Jarvis</p>
+        </div>
+        <button className="gl-pill dark" onClick={() => setChat(true)}>{I.spark}Jarvis</button>
+      </div>
       <ClimaCard weather={casa.weather} />
       <SegurancaCard devices={casa.devices} house={casa.house} reload={casa.loadDevices} toast={toast} />
       <ValentimCard pet={casa.pet} pStatus={casa.pStatus} feed={casa.feed} unfeed={casa.unfeed} toast={toast} />
@@ -30,6 +36,7 @@ export default function CasaPage() {
       <AjustesCard key={casa.house.pet_slots.join()} casa={casa} toast={toast} />
       <JarvisSheet open={chat} onClose={() => setChat(false)} casa={casa} kiosk={false} who={profile?.name || ''} />
       {toastNode}
+      </div>
     </PageShell>
   )
 }

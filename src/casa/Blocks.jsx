@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import Hls from 'hls.js'
 import qrcode from 'qrcode-generator'
-import { C, Card, Btn, Modal, Toggle, Input } from '../components/ui'
+import { C, Modal, Toggle } from '../components/ui'
 import { casaApi, hashPin, WMO, PIN_LEN, setKiosk } from '../lib/casa'
 import { WxArt, WX_BG, wxKind, isDay } from './Wx'
 import { gateOf, camsOf, lightsOf } from './useCasa'
 import PinPad from './PinPad'
 
-const lab = { fontSize: 10, fontWeight: 700, letterSpacing: '1px', textTransform: 'uppercase', color: C.muted, marginBottom: 9 }
+export const Tile = ({ children, className = '', style }) => <div className={`gl casa-rise ${className}`} style={style}>{children}</div>
+const Btn = ({ children, onClick, disabled, variant = 'primary', size, style }) => <button className={`gl-pill ${variant === 'primary' ? 'dark' : ''}`} disabled={disabled} onClick={onClick} style={{ ...(size === 'sm' ? { padding: '8px 15px', fontSize: 13 } : {}), ...(variant === 'ghost' ? { background: 'transparent', boxShadow: 'none', padding: '8px 4px' } : {}), ...style }}>{children}</button>
+const Input = ({ value, onChange, placeholder, onKeyDown }) => <input className="gl-in" value={value ?? ''} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} onKeyDown={onKeyDown} />
+const lab = { fontSize: 15, fontWeight: 600, color: '#111', marginBottom: 16, letterSpacing: '-.2px' }
 const Ico = ({ d, size = 18 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
 export const I = {
   lock: <Ico d={<><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></>} />,
@@ -22,7 +25,7 @@ export const I = {
 
 // ─── CLIMA ───────────────────────────────────────────────────────────────────
 export function ClimaCard({ weather: w, big }) {
-  if (!w) return <Card style={{ minHeight: 120 }}><div style={{ ...lab }}>Tempo agora</div><div style={{ fontSize: 13, color: C.muted }}>Sem dados de clima agora.</div></Card>
+  if (!w) return <Tile style={{ minHeight: 120 }}><div style={{ ...lab }}>Tempo agora</div><div style={{ fontSize: 13, color: 'rgba(17,17,17,.5)' }}>Sem dados de clima agora.</div></Tile>
   const kind = wxKind(w.weather_code, isDay(w))
   return (
     <div className="casa-rise" style={{ position: 'relative', overflow: 'hidden', borderRadius: 24, padding: big ? '24px 26px' : 18, marginBottom: 10, color: '#fff', background: WX_BG[kind], minHeight: big ? 190 : 150, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', boxShadow: '0 10px 30px rgba(20,30,60,.16)' }}>
@@ -85,13 +88,13 @@ export function SegurancaCard({ devices, house, reload, toast }) {
     } catch (e) { return e.message }
   }
   return (
-    <Card className="casa-rise">
+    <Tile>
       <div style={lab}>Segurança</div>
       {g && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: cams.length ? 14 : 0 }}>
           <div>
             <div style={{ fontSize: 18, fontWeight: 800, color: st.c, letterSpacing: '-.4px' }}>{g.name} {st.t}</div>
-            <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>{g.online ? (g.aberto == null ? 'Sem sensor de estado configurado' : 'Lido pelo sensor do portão') : 'Sem conexão com o portão'}</div>
+            <div style={{ fontSize: 11, color: 'rgba(17,17,17,.5)', marginTop: 2 }}>{g.online ? (g.aberto == null ? 'Sem sensor de estado configurado' : 'Lido pelo sensor do portão') : 'Sem conexão com o portão'}</div>
           </div>
           <Btn disabled={!g.online} onClick={() => (house.pin_hash ? setPin(true) : toast('Crie o código de segurança em Ajustes da casa'))}>{I.unlock}Abrir</Btn>
         </div>
@@ -99,7 +102,7 @@ export function SegurancaCard({ devices, house, reload, toast }) {
       {cams.length > 0 && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(130px,1fr))', gap: 10 }}>
           {cams.map((c) => (
-            <button key={c.id} className="casa-pop" onClick={() => c.online && setCam(c)} style={{ border: 'none', cursor: c.online ? 'pointer' : 'default', textAlign: 'left', fontFamily: 'inherit', borderRadius: 18, padding: 13, minHeight: 92, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', color: '#fff', background: 'linear-gradient(160deg,#2B3140,#4A5266)', opacity: c.online ? 1 : .55 }}>
+            <button key={c.id} className="casa-pop" onClick={() => c.online && setCam(c)} style={{ border: 'none', cursor: c.online ? 'pointer' : 'default', textAlign: 'left', fontFamily: 'inherit', borderRadius: 26, padding: 18, minHeight: 132, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', color: '#fff', background: '#151515', opacity: c.online ? 1 : .55 }}>
               <span style={{ marginBottom: 'auto' }}>{I.cam}</span>
               <b style={{ fontSize: 13 }}>{c.name}</b>
               <small style={{ fontSize: 11, opacity: .75, display: 'flex', alignItems: 'center', gap: 6 }}><i className={c.online ? 'casa-live' : ''} style={{ width: 7, height: 7, borderRadius: '50%', background: c.online ? '#FF453A' : '#9aa' }} />{c.online ? 'Ao vivo' : 'Sem conexão'}</small>
@@ -111,7 +114,7 @@ export function SegurancaCard({ devices, house, reload, toast }) {
       <Modal open={pin} onClose={() => setPin(false)}>
         <PinPad title="Abrir o portão" onCancel={() => setPin(false)} onDone={async (code) => { if ((await hashPin(code)) !== house.pin_hash) return 'Código incorreto'; const r = await abrir(code); if (r === true) setPin(false); return r }} />
       </Modal>
-    </Card>
+    </Tile>
   )
 }
 
@@ -121,35 +124,34 @@ export function LuzesCard({ devices, devErr, setSwitch, toast }) {
   const on = list.filter((x) => x.on).length
   async function all(v) { for (const x of list) if (x.online && x.on !== v) setSwitch(x.id, x.code, v).catch((e) => toast(e.message)) }
   return (
-    <Card className="casa-rise">
+    <Tile>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
         <div style={{ ...lab, marginBottom: 0 }}>Casa · {on} {on === 1 ? 'ligada' : 'ligadas'}</div>
         {list.length > 0 && <Btn size="sm" variant="secondary" onClick={() => all(!on)}>{on ? 'Apagar tudo' : 'Ligar tudo'}</Btn>}
       </div>
-      {devErr ? <div style={{ fontSize: 13, color: C.muted }}>{devErr}</div> : !list.length ? <div style={{ fontSize: 13, color: C.muted }}>Nenhum interruptor na conta Tuya.</div> : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(140px,1fr))', gap: 10 }}>
+      {devErr ? <div style={{ fontSize: 13, color: 'rgba(17,17,17,.5)' }}>{devErr}</div> : !list.length ? <div style={{ fontSize: 13, color: 'rgba(17,17,17,.5)' }}>Nenhum interruptor na conta Tuya.</div> : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(160px,1fr))', gap: 14 }}>
           {list.map((x) => (
-            <button key={x.id + x.code} className="casa-pop" disabled={!x.online} onClick={() => setSwitch(x.id, x.code, !x.on).catch((e) => toast(e.message))}
-              style={{ border: `1px solid ${C.border}`, borderRadius: 18, padding: 14, minHeight: 92, textAlign: 'left', cursor: x.online ? 'pointer' : 'default', fontFamily: 'inherit', background: x.on ? '#fff' : 'rgba(14,14,12,.04)', boxShadow: x.on ? '0 6px 18px rgba(14,14,12,.1)' : 'none', opacity: x.online ? 1 : .45, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', color: C.black }}>
-              <span style={{ color: x.on ? C.warn : C.muted }}>{I.bulb}</span>
-              <span><b style={{ display: 'block', fontSize: 13 }}>{x.name}</b><small style={{ fontSize: 11, color: C.muted }}>{x.online ? (x.on ? 'Ligado' : 'Desligado') : 'Sem conexão'}</small></span>
+            <button key={x.id + x.code} className={`gl-dev ${x.on ? 'on' : ''}`} disabled={!x.online} onClick={() => setSwitch(x.id, x.code, !x.on).catch((e) => toast(e.message))}>
+              <span className="ic">{I.bulb}</span>
+              <span><b>{x.name}</b><small>{x.online ? (x.on ? 'Ligado' : 'Desligado') : 'Sem conexão'}</small></span>
             </button>
           ))}
         </div>
       )}
-    </Card>
+    </Tile>
   )
 }
 
 // ─── VALENTIM ────────────────────────────────────────────────────────────────
 export function ValentimCard({ pet, pStatus: p, feed, unfeed, toast }) {
-  if (!pet) return <Card className="casa-rise"><div style={lab}>Pet</div><div style={{ fontSize: 13, color: C.muted }}>Cadastre o pet em Mais para acompanhar as refeições.</div></Card>
+  if (!pet) return <Tile><div style={lab}>Pet</div><div style={{ fontSize: 13, color: 'rgba(17,17,17,.5)' }}>Cadastre o pet em Mais para acompanhar as refeições.</div></Tile>
   const cor = p.tom === 'late' ? C.err : p.tom === 'ok' ? '#1f9d55' : C.black
   return (
-    <Card className="casa-rise">
+    <Tile>
       <div style={lab}>{pet.name}</div>
       <div style={{ fontSize: 26, fontWeight: 900, letterSpacing: '-1px', color: cor }}>{p.titulo}</div>
-      <div style={{ fontSize: 12, color: C.muted, marginTop: 3 }}>{p.sub}{p.ultTxt ? <><br />{p.ultTxt}</> : null}</div>
+      <div style={{ fontSize: 12, color: 'rgba(17,17,17,.5)', marginTop: 3 }}>{p.sub}{p.ultTxt ? <><br />{p.ultTxt}</> : null}</div>
       <div style={{ display: 'flex', gap: 6, margin: '12px 0' }}>
         {p.slots.map((h, i) => (
           <span key={h} style={{ fontSize: 11, fontWeight: 800, padding: '4px 10px', borderRadius: 100, background: i < p.n ? '#E3F6EA' : i < p.passados ? '#FEE8E2' : 'rgba(14,14,12,.06)', color: i < p.n ? '#1f9d55' : i < p.passados ? C.err : C.muted }}>{i < p.n ? '✓ ' : ''}{h}</span>
@@ -159,7 +161,7 @@ export function ValentimCard({ pet, pStatus: p, feed, unfeed, toast }) {
         <Btn onClick={async () => { await feed(); toast(`${pet.name} anotado`) }}>Já dei comida</Btn>
         {p.n > 0 && <Btn variant="ghost" size="sm" onClick={unfeed}>Desfazer último</Btn>}
       </div>
-    </Card>
+    </Tile>
   )
 }
 
@@ -201,7 +203,7 @@ export function JarvisSheet({ open, onClose, casa, kiosk, who }) {
   return (
     <Modal open={open} onClose={fechar} title="Jarvis">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '-10px 0 12px' }}>
-        <span style={{ fontSize: 12, color: C.muted }}>Falando com {kiosk ? 'a casa' : who}</span>
+        <span style={{ fontSize: 12, color: 'rgba(17,17,17,.5)' }}>Falando com {kiosk ? 'a casa' : who}</span>
         <Toggle checked={speak} onChange={() => setSpeak((v) => { try { localStorage.setItem('nos_jarvis_voz', v ? '0' : '1') } catch { /* sem storage */ } return !v })} label="Voz" />
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minHeight: 180, maxHeight: '45vh', overflowY: 'auto', marginBottom: 12 }}>
@@ -241,11 +243,11 @@ export function AjustesCard({ casa, toast }) {
   }
   const row = { display: 'flex', justifyContent: 'space-between', padding: '9px 0', borderTop: `1px solid ${C.border}`, fontSize: 14, fontWeight: 600 }
   return (
-    <Card className="casa-rise">
+    <Tile>
       <div style={lab}>Ajustes da casa</div>
 
       <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 4 }}>Código de segurança</div>
-      <div style={{ fontSize: 12, color: C.muted, marginBottom: 10 }}>Pedido para abrir o portão e para sair do modo Jarvis. Vale para você e para o par.</div>
+      <div style={{ fontSize: 12, color: 'rgba(17,17,17,.5)', marginBottom: 10 }}>Pedido para abrir o portão e para sair do modo Jarvis. Vale para você e para o par.</div>
       <div style={{ display: 'flex', gap: 8, marginBottom: 18 }}>
         <Btn variant="secondary" size="sm" onClick={() => setPinOpen(true)}>{house.pin_hash ? 'Trocar código' : 'Criar código'}</Btn>
         <Btn size="sm" disabled={!house.pin_hash} onClick={() => setKiosk(true)}>{I.spark}Ativar modo Jarvis</Btn>
@@ -259,8 +261,8 @@ export function AjustesCard({ casa, toast }) {
       <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 6 }}>Wi-Fi da casa</div>
       {wifi.ssid ? (
         <>
-          <div style={{ ...row, borderTop: 0 }}><span>Rede</span><span style={{ color: C.muted }}>{wifi.ssid}</span></div>
-          <div style={row}><span>Senha</span><span style={{ color: C.muted }}>{showPass ? wifi.senha : '••••••••'}</span></div>
+          <div style={{ ...row, borderTop: 0 }}><span>Rede</span><span style={{ color: 'rgba(17,17,17,.5)' }}>{wifi.ssid}</span></div>
+          <div style={row}><span>Senha</span><span style={{ color: 'rgba(17,17,17,.5)' }}>{showPass ? wifi.senha : '••••••••'}</span></div>
           <div style={{ display: 'flex', gap: 14, marginTop: 8 }}>
             <Btn variant="ghost" size="sm" onClick={() => setShowPass((v) => !v)}>{showPass ? 'Esconder senha' : 'Mostrar senha'}</Btn>
             <Btn variant="ghost" size="sm" onClick={() => setShowQR((v) => !v)}>{showQR ? 'Esconder QR' : 'QR para visitas'}</Btn>
@@ -269,7 +271,7 @@ export function AjustesCard({ casa, toast }) {
           {showQR && qr()}
         </>
       ) : <Btn variant="secondary" size="sm" onClick={() => setEdit(true)}>Cadastrar rede</Btn>}
-      <div style={{ fontSize: 11, color: C.muted, marginTop: 8 }}>Por segurança, o Wi-Fi fica só neste aparelho e não vai para a internet.</div>
+      <div style={{ fontSize: 11, color: 'rgba(17,17,17,.5)', marginTop: 8 }}>Por segurança, o Wi-Fi fica só neste aparelho e não vai para a internet.</div>
 
       <Modal open={edit} onClose={() => setEdit(false)} title="Wi-Fi da casa">
         <WifiForm wifi={wifi} onSave={(w) => { setWifi(w); try { localStorage.setItem('nos_wifi', JSON.stringify(w)) } catch { /* sem storage */ } setShowQR(false); setEdit(false) }} />
@@ -277,7 +279,7 @@ export function AjustesCard({ casa, toast }) {
       <Modal open={pinOpen} onClose={() => setPinOpen(false)}>
         <NewPin onClose={() => setPinOpen(false)} house={house} saveHouse={saveHouse} toast={toast} />
       </Modal>
-    </Card>
+    </Tile>
   )
 }
 

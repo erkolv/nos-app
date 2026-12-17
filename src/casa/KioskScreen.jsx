@@ -6,8 +6,7 @@ import { ClimaCard, SegurancaCard, ValentimCard, JarvisSheet, I } from './Blocks
 import { useToast } from './CasaPage'
 import PinPad from './PinPad'
 
-const lab = { fontSize: 10, fontWeight: 700, letterSpacing: '1px', textTransform: 'uppercase', color: C.muted, marginBottom: 9 }
-const box = { background: '#fff', border: `1px solid ${C.border}`, borderRadius: 22, padding: 18, marginBottom: 10 }
+const lab = { fontSize: 15, fontWeight: 600, color: '#111', marginBottom: 16, letterSpacing: '-.2px' }
 
 // Tela fixa da casa: sem menu, sem Ajustes e sem caminho para o resto do Nós.
 // Para sair é preciso o código de segurança.
@@ -44,19 +43,20 @@ export default function KioskScreen() {
   const dia = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
-    <div onClick={() => { if (!document.fullscreenElement) entrarCheia() }} style={{ minHeight: '100vh', background: C.bg, padding: '20px 22px 40px', userSelect: 'none', WebkitUserSelect: 'none' }}>
+    <div onClick={() => { if (!document.fullscreenElement) entrarCheia() }} className="casa-scope" style={{ minHeight: '100vh', padding: '24px 28px 40px', userSelect: 'none', WebkitUserSelect: 'none' }}>
+      <div className="casa-bg" />
       {!full && (
         <div style={{ position: 'fixed', top: 14, left: '50%', transform: 'translateX(-50%)', zIndex: 1500, background: C.black, color: C.lime, padding: '10px 18px', borderRadius: 100, fontSize: 13, fontWeight: 800 }}>Toque na tela para abrir em tela cheia</div>
       )}
       <div style={{ maxWidth: 1000, margin: '0 auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 16 }}>
           <div>
-            <div style={{ fontSize: 56, fontWeight: 200, letterSpacing: '-3px', lineHeight: 1 }}>{now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>
+            <div style={{ fontSize: 56, fontWeight: 300, letterSpacing: '-2.5px', lineHeight: 1, color: 'rgba(17,17,17,.75)' }}>{now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>
             <div style={{ fontSize: 14, color: C.muted, fontWeight: 600, textTransform: 'capitalize', marginTop: 4 }}>{dia}</div>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button className="casa-pop" onClick={() => setChat(true)} style={{ border: 'none', cursor: 'pointer', fontFamily: 'inherit', background: C.black, color: C.lime, borderRadius: 100, padding: '12px 20px', fontWeight: 800, fontSize: 14, display: 'flex', gap: 8, alignItems: 'center' }}>{I.mic}Falar com o Jarvis</button>
-            <button className="casa-pop" onClick={() => setLeave(true)} aria-label="Sair do modo Jarvis" style={{ border: 'none', cursor: 'pointer', width: 46, height: 46, borderRadius: '50%', background: 'rgba(14,14,12,.07)', color: C.black, display: 'grid', placeItems: 'center' }}>{I.lock}</button>
+            <button className="casa-pop" onClick={() => setChat(true)} style={{ border: 'none', cursor: 'pointer', fontFamily: 'inherit', background: '#151515', color: '#fff', borderRadius: 100, padding: '13px 22px', fontWeight: 600, fontSize: 14, display: 'flex', gap: 8, alignItems: 'center' }}>{I.mic}Falar com o Jarvis</button>
+            <button className="casa-pop" onClick={() => setLeave(true)} aria-label="Sair do modo Jarvis" style={{ border: 'none', cursor: 'pointer', width: 46, height: 46, borderRadius: '50%', background: 'rgba(255,255,255,.5)', boxShadow: 'var(--emb)', color: '#111', display: 'grid', placeItems: 'center' }}>{I.lock}</button>
           </div>
         </div>
 
@@ -64,13 +64,15 @@ export default function KioskScreen() {
           <div>
             <ClimaCard weather={casa.weather} big />
             <SegurancaCard devices={casa.devices} house={casa.house} reload={casa.loadDevices} toast={toast} />
-            <div className="casa-rise" style={box}>
+            <div className="gl casa-rise">
               <div style={lab}>Luzes</div>
               {!lights.length ? <div style={{ fontSize: 13, color: C.muted }}>Nenhuma luz encontrada.</div> : (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', gap: 12 }}>
                   {lights.map((l) => (
-                    <button key={l.id + l.code} disabled={!l.online} className="casa-pop" onClick={() => casa.setSwitch(l.id, l.code, !l.value).catch((e) => toast(e.message))}
-                      style={{ border: 'none', cursor: 'pointer', fontFamily: 'inherit', borderRadius: 100, padding: '10px 16px', fontSize: 13, fontWeight: 700, background: l.value ? C.black : 'rgba(14,14,12,.06)', color: l.value ? C.lime : C.black, opacity: l.online ? 1 : .45 }}>{l.name}</button>
+                    <button key={l.id + l.code} disabled={!l.online} className={`gl-dev ${l.value ? 'on' : ''}`} onClick={() => casa.setSwitch(l.id, l.code, !l.value).catch((e) => toast(e.message))}>
+                      <span className="ic">{I.bulb}</span>
+                      <span><b>{l.name}</b><small>{l.online ? (l.value ? 'Ligado' : 'Desligado') : 'Sem conexão'}</small></span>
+                    </button>
                   ))}
                 </div>
               )}
@@ -78,7 +80,7 @@ export default function KioskScreen() {
           </div>
 
           <div>
-            <div className="casa-rise" style={box}>
+            <div className="gl casa-rise">
               <div style={lab}>Recados</div>
               {!recados.length ? <div style={{ fontSize: 13, color: C.muted }}>Nenhum recado.</div> : recados.map((m) => (
                 <div key={m.id} style={{ padding: '9px 0', borderTop: `1px solid ${C.border}` }}>
@@ -87,7 +89,7 @@ export default function KioskScreen() {
                 </div>
               ))}
             </div>
-            <div className="casa-rise" style={box}>
+            <div className="gl casa-rise">
               <div style={lab}>Próximos eventos</div>
               {!eventos.length ? <div style={{ fontSize: 13, color: C.muted }}>Nada marcado.</div> : eventos.map((e) => (
                 <div key={e.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '9px 0', borderTop: `1px solid ${C.border}`, fontSize: 14, fontWeight: 600 }}>
