@@ -44,7 +44,6 @@ export default function KioskScreen() {
 
   return (
     <div onClick={() => { if (!document.fullscreenElement) entrarCheia() }} className="casa-scope" style={{ minHeight: '100vh', padding: '24px 28px 40px', userSelect: 'none', WebkitUserSelect: 'none' }}>
-      <div className="casa-bg" />
       {!full && (
         <div style={{ position: 'fixed', top: 14, left: '50%', transform: 'translateX(-50%)', zIndex: 1500, background: C.black, color: C.lime, padding: '10px 18px', borderRadius: 100, fontSize: 13, fontWeight: 800 }}>Toque na tela para abrir em tela cheia</div>
       )}

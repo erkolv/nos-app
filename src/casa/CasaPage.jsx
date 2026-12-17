@@ -20,7 +20,6 @@ export default function CasaPage() {
   const [toast, toastNode] = useToast()
   return (
     <PageShell>
-      <div className="casa-bg" />
       <div className="casa-scope">
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 22 }}>
         <div>

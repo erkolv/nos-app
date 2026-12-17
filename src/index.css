@@ -1,15 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg:    #F5F5F0;
+  --bg:    #E9EAEE;
   --white: #FFFFFF;
-  --black: #0E0E0C;
-  --lime:  #CEFF00;
+  --black: #151515;
+  --lime:  #FFFFFF;
   --dark:  #1A1A18;
   --mid:   #2E2E2C;
-  --muted: rgba(14,14,12,0.42);
+  --muted: rgba(17,17,17,0.5);
   --bdr:   rgba(14,14,12,0.08);
   --ok:    #2ECC71;
   --warn:  #FF9F0A;
@@ -20,8 +20,8 @@
 
 html, body, #root {
   min-height: 100%;
-  background: var(--bg);
-  font-family: 'Urbanist', system-ui, sans-serif;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
   color: var(--black);
   -webkit-font-smoothing: antialiased;
 }
@@ -32,7 +32,7 @@ input, select, textarea, button { font-family: inherit; }
 a { text-decoration: none; color: inherit; }
 
 /* ─── Casa & Jarvis ───────────────────────────────────────────────────────── */
-:root { --ease: cubic-bezier(.32,.72,0,1); --spring: cubic-bezier(.34,1.4,.64,1); --accent: #CEFF00; }
+:root { --ease: cubic-bezier(.32,.72,0,1); --spring: cubic-bezier(.34,1.4,.64,1); --accent: #FFFFFF; }
 .casa-rise { animation: casaRise .8s var(--ease) both; }
 @keyframes casaRise { from { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(6px); } }
 .casa-pop { transition: transform .5s var(--spring), background-color .4s var(--ease), opacity .4s var(--ease); }
@@ -84,3 +84,9 @@ a { text-decoration: none; color: inherit; }
 .gl-pill:disabled { opacity:.45; cursor:default; }
 .gl-pill:active { transform:scale(.96); }
 .gl-in { width:100%; border:0; outline:none; background:#fff; box-shadow:var(--emb); border-radius:999px; padding:0 18px; height:44px; font-size:14.5px; }
+
+/* fundo do app: mesmo gradiente do painel Jarvis */
+html { background: #E9EAEE; }
+body::before { content:''; position:fixed; inset:-15%; z-index:-1; filter:blur(10px); pointer-events:none; animation:casaDrift 38s ease-in-out infinite alternate;
+  background:radial-gradient(38% 42% at 18% 22%,rgba(168,190,255,.75),transparent 70%),radial-gradient(34% 38% at 82% 14%,rgba(255,196,170,.65),transparent 70%),radial-gradient(40% 44% at 70% 82%,rgba(196,170,255,.6),transparent 70%),radial-gradient(30% 34% at 28% 88%,rgba(160,225,215,.55),transparent 70%); }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }

@@ -42,9 +42,9 @@ function MiniChart({ period }) {
 // ─── UTIL CARDS ───────────────────────────────────────────────────────────────
 function UtilCards({ utilReadings, navigate }) {
   const UTIL_CFG = {
-    Energia:  { ic:'⚡', unit:'kWh', bg:'#1A1A18', textC:'#fff', barC:'#CEFF00', mutedC:'rgba(255,255,255,0.3)' },
+    Energia:  { ic:'⚡', unit:'kWh', bg:'#1A1A18', textC:'#fff', barC:'#FFFFFF', mutedC:'rgba(255,255,255,0.3)' },
     Água:     { ic:'💧', unit:'m³',  bg:'#fff',    textC:'#0E0E0C', barC:'#5AC8FA', mutedC:'rgba(14,14,12,0.42)', border:true },
-    Internet: { ic:'🌐', unit:'Mb',  bg:'#CEFF00', textC:'#0E0E0C', barC:'#0E0E0C', mutedC:'rgba(14,14,12,0.45)' },
+    Internet: { ic:'🌐', unit:'Mb',  bg:'#FFFFFF', textC:'#0E0E0C', barC:'#0E0E0C', mutedC:'rgba(14,14,12,0.45)' },
     Gás:      { ic:'🔥', unit:'%',   bg:'#2E2E2C', textC:'#fff',    barC:'#FF9F0A', mutedC:'rgba(255,255,255,0.3)' },
   }
 
@@ -94,8 +94,8 @@ function UtilCards({ utilReadings, navigate }) {
           const cfg = UTIL_CFG[type]
           const rec = last(type)
           const tr  = trend(type)
-          const isDark = cfg.bg !== '#fff' && cfg.bg !== '#CEFF00'
-          const isLime = cfg.bg === '#CEFF00'
+          const isDark = cfg.bg !== '#fff' && cfg.bg !== '#FFFFFF'
+          const isLime = cfg.bg === '#FFFFFF'
 
           // barra de progresso — normalizada por valor máximo do histórico
           const maxVal = Math.max(...utilReadings.filter(r=>r.type===type).map(r=>r.value||0), 1)
@@ -111,7 +111,7 @@ function UtilCards({ utilReadings, navigate }) {
               {tr && (
                 <span style={{position:'absolute',top:10,right:10,fontSize:9,fontWeight:800,padding:'1px 6px',borderRadius:100,
                   background: isDark ? (tr.up?'rgba(224,58,46,.2)':'rgba(206,255,0,.18)') : (tr.up?'#FEEEE8':'#E8F5ED'),
-                  color: isDark ? (tr.up?'#FF6B6B':'#CEFF00') : (tr.up?'#C04020':'#1a7a3e')}}>
+                  color: isDark ? (tr.up?'#FF6B6B':'#FFFFFF') : (tr.up?'#C04020':'#1a7a3e')}}>
                   {tr.up?'↑':'↓'} {tr.pct}%
                 </span>
               )}

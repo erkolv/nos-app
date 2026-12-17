@@ -22,7 +22,7 @@ function ProtectedLayout() {
   if (loading) return (
     <div style={{ minHeight:'100vh', display:'flex', alignItems:'center', justifyContent:'center', background:'#F5F5F0' }}>
       <div style={{ fontSize:48, fontWeight:900, letterSpacing:'-3px', color:'#0E0E0C', lineHeight:1 }}>
-        nós<span style={{ display:'inline-block', width:8, height:8, borderRadius:'50%', background:'#CEFF00', marginLeft:3, marginBottom:9 }} />
+        nós<span style={{ display:'inline-block', width:8, height:8, borderRadius:'50%', background:'#FFFFFF', marginLeft:3, marginBottom:9 }} />
       </div>
     </div>
   )
