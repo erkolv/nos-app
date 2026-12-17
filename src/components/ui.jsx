@@ -21,11 +21,11 @@ export const daysLeft = (weddingDateStr) => {
 // ─── PRIMITIVES ──────────────────────────────────────────────────────────────
 import { useState } from 'react'
 
-export function Card({ children, style, variant='white', onClick }) {
+export function Card({ children, style, variant='white', onClick, className }) {
   const bg = {white:C.white,dark:C.black,lime:C.lime,warm:'#FAFAF6',blue:'#C5E8F0'}[variant]
   const border = (variant==='dark'||variant==='lime'||variant==='blue') ? 'none' : `1px solid ${C.border}`
   return (
-    <div onClick={onClick} style={{background:bg,border,borderRadius:24,padding:18,marginBottom:10,cursor:onClick?'pointer':'default',...style}}>
+    <div className={className} onClick={onClick} style={{background:bg,border,borderRadius:24,padding:18,marginBottom:10,cursor:onClick?'pointer':'default',...style}}>
       {children}
     </div>
   )

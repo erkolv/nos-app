@@ -10,10 +10,14 @@ import LoginPage      from './pages/LoginPage'
 import HomePage       from './pages/HomePage'
 import FinanceiroPage from './pages/FinanceiroPage'
 import MaisPage       from './pages/MaisPage'
+import CasaPage       from './casa/CasaPage'
+import KioskScreen    from './casa/KioskScreen'
+import { useKiosk }   from './lib/casa'
 import { AgendaPage, ObjetivosPage } from './pages/OtherPages'
 
 function ProtectedLayout() {
   const { user, loading } = useAuth()
+  const kiosk = useKiosk()
 
   if (loading) return (
     <div style={{ minHeight:'100vh', display:'flex', alignItems:'center', justifyContent:'center', background:'#F5F5F0' }}>
@@ -25,6 +29,9 @@ function ProtectedLayout() {
 
   if (!user) return <Navigate to="/login" replace />
 
+  // Modo Jarvis: tela fixa, sem menu e sem acesso ao resto do Nós
+  if (kiosk) return <KioskScreen />
+
   return (
     <>
       <TopBar />
@@ -34,6 +41,7 @@ function ProtectedLayout() {
         <Route path="/objetivos"  element={<ObjetivosPage />} />
         <Route path="/financeiro" element={<FinanceiroPage />} />
         <Route path="/mais"       element={<MaisPage />} />
+        <Route path="/casa"       element={<CasaPage />} />
         <Route path="*"           element={<Navigate to="/" replace />} />
       </Routes>
       <BottomNav />
