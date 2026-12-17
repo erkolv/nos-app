@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { C, Modal } from '../components/ui'
 import { hashPin, setKiosk } from '../lib/casa'
 import { useCasa } from './useCasa'
@@ -17,6 +17,25 @@ export default function KioskScreen() {
   const [chat, setChat] = useState(false)
   const [leave, setLeave] = useState(false)
   const [toast, toastNode] = useToast()
+  // Tela cheia sempre: o navegador só deixa entrar com um toque, então um toque em qualquer lugar
+  // entra, e se sair (ou o tablet reabrir) aparece um aviso para tocar de novo. A tela não apaga.
+  const [full, setFull] = useState(!!document.fullscreenElement)
+  const wake = useRef(null)
+  const entrarCheia = async () => {
+    try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }) } catch { /* sem suporte */ }
+    try { wake.current = await navigator.wakeLock?.request('screen') } catch { /* sem suporte */ }
+  }
+  useEffect(() => {
+    const onFs = () => setFull(!!document.fullscreenElement)
+    const onVis = async () => { if (!document.hidden) { try { wake.current = await navigator.wakeLock?.request('screen') } catch { /* sem suporte */ } } }
+    document.addEventListener('fullscreenchange', onFs); document.addEventListener('visibilitychange', onVis)
+    document.body.style.cursor = 'none'; document.body.style.overscrollBehavior = 'none'
+    return () => {
+      document.removeEventListener('fullscreenchange', onFs); document.removeEventListener('visibilitychange', onVis)
+      document.body.style.cursor = ''; document.body.style.overscrollBehavior = ''
+      wake.current?.release?.(); if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
+    }
+  }, [])
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 15000); return () => clearInterval(t) }, [])
 
   const recados = casa.messages.slice().sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')).slice(0, 4)
@@ -25,7 +44,10 @@ export default function KioskScreen() {
   const dia = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
-    <div style={{ minHeight: '100vh', background: C.bg, padding: '20px 22px 40px' }}>
+    <div onClick={() => { if (!document.fullscreenElement) entrarCheia() }} style={{ minHeight: '100vh', background: C.bg, padding: '20px 22px 40px', userSelect: 'none', WebkitUserSelect: 'none' }}>
+      {!full && (
+        <div style={{ position: 'fixed', top: 14, left: '50%', transform: 'translateX(-50%)', zIndex: 1500, background: C.black, color: C.lime, padding: '10px 18px', borderRadius: 100, fontSize: 13, fontWeight: 800 }}>Toque na tela para abrir em tela cheia</div>
+      )}
       <div style={{ maxWidth: 1000, margin: '0 auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 16 }}>
           <div>

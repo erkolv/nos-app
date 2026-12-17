@@ -1,0 +1,11 @@
+{
+  "name": "Nós",
+  "short_name": "Nós",
+  "start_url": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#F5F5F0",
+  "theme_color": "#F5F5F0",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
