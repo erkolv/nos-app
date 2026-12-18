@@ -5,7 +5,8 @@ import { useTable } from '../hooks/useTable'
 import { casaApi, loadWeather, DEFAULT_SLOTS, petStatus } from '../lib/casa'
 
 export const gateOf = (devs) => devs.find((d) => d.gate)
-export const camsOf = (devs) => devs.filter((d) => /^sp/i.test(d.category || ''))
+// câmera da Tuya: categoria que começa com 'sp' (smart camera) ou nome com 'câmera/camera'
+export const camsOf = (devs) => devs.filter((d) => /^sp/i.test(d.category || '') || /c[aâ]mera/i.test(d.name || ''))
 export const lightsOf = (devs) => devs.filter((d) => !d.gate && d.switches.length)
 
 // Tudo o que as telas da Casa (e o modo Jarvis) precisam, num lugar só.

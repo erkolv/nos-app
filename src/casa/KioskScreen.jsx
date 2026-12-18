@@ -75,7 +75,7 @@ export default function KioskScreen() {
         </div>
 
         <div className="k-right">
-          <SegurancaCard devices={casa.devices} house={casa.house} reload={casa.loadDevices} toast={toast} />
+          <SegurancaCard devices={casa.devices} devErr={casa.devErr} house={casa.house} reload={casa.loadDevices} toast={toast} />
           <div className="gl casa-rise">
             <div style={lab}>Recados</div>
             {!recados.length ? <div style={{ fontSize: 13, color: C.muted }}>Nenhum recado por enquanto.</div> : recados.map((m, i) => {

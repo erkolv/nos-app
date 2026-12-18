@@ -29,7 +29,7 @@ export default function CasaPage() {
         <button className="gl-pill dark" onClick={() => setChat(true)}>{I.spark}Jarvis</button>
       </div>
       <ClimaCard weather={casa.weather} />
-      <SegurancaCard devices={casa.devices} house={casa.house} reload={casa.loadDevices} toast={toast} />
+      <SegurancaCard devices={casa.devices} devErr={casa.devErr} house={casa.house} reload={casa.loadDevices} toast={toast} />
       <ValentimCard pet={casa.pet} pStatus={casa.pStatus} feed={casa.feed} unfeed={casa.unfeed} toast={toast} />
       <LuzesCard devices={casa.devices} devErr={casa.devErr} setSwitch={casa.setSwitch} toast={toast} />
       <AjustesCard key={casa.house.pet_slots.join()} casa={casa} toast={toast} />
