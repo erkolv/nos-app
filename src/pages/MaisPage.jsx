@@ -570,15 +570,19 @@ function PerfilTab() {
 
   async function uploadAvatar(file, userId) {
     try {
-      const ext = file.name.split('.').pop()
+      if (!file) return
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase()
       const path = `avatars/${userId}.${ext}`
-      await supabase.storage.from('avatars').upload(path, file, { upsert: true })
+      const { error: upErr } = await supabase.storage.from('avatars').upload(path, file, { upsert: true, contentType: file.type || undefined })
+      if (upErr) throw upErr
       const { data } = supabase.storage.from('avatars').getPublicUrl(path)
-      await supabase.from('profiles').update({ avatar_url: data.publicUrl }).eq('id', userId)
-      // atualiza local
-      setProfiles(ps => ps.map(p => p.id===userId ? {...p, avatar_url: data.publicUrl} : p))
-      if (userId === profile?.id) await updateProfile({ avatar_url: data.publicUrl })
-    } catch(e) { alert('Erro no upload: ' + e.message) }
+      const url = `${data.publicUrl}?v=${Date.now()}` // muda o final para o navegador não mostrar a foto antiga
+      const { error: dbErr } = await supabase.from('profiles').update({ avatar_url: url }).eq('id', userId)
+      if (dbErr) throw dbErr
+      setProfiles(ps => ps.map(p => p.id===userId ? {...p, avatar_url: url} : p))
+      if (userId === profile?.id) await updateProfile({ avatar_url: url })
+      else window.location.reload()
+    } catch(e) { alert('Não consegui enviar a foto: ' + (e.message || e)) }
   }
 
   function copy() {

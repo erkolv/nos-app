@@ -43,7 +43,7 @@ export function AuthProvider({ children }) {
         if (p.couple_id) {
           const { data: pt } = await supabase
             .from('profiles')
-            .select('id, name, couple_id')
+            .select('id, name, couple_id, avatar_url')
             .eq('couple_id', p.couple_id)
             .neq('id', uid)
             .maybeSingle()
