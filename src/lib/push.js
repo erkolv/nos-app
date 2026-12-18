@@ -26,7 +26,8 @@ const b64 = (k) => {
 
 // Precisa ser chamado por um toque do usuário (o iPhone exige).
 export async function enablePush(user, coupleId) {
-  const { key, ready } = await casaApi('push?action=key')
+  const { key, ready, problem } = await casaApi('push?action=key')
+  if (problem) throw new Error(problem)
   if (!ready || !key) throw new Error('As chaves de notificação ainda não foram configuradas no servidor.')
   const perm = await Notification.requestPermission()
   if (perm !== 'granted') throw new Error('A permissão de notificação foi negada.')

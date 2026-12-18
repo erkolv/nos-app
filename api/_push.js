@@ -4,13 +4,22 @@ import * as wpns from 'web-push'
 const webpush = wpns.default || wpns
 
 const env = (k) => process.env[k] || ''
-export const vapidPublic = () => env('VAPID_PUBLIC_KEY')
-export const pushReady = () => !!(env('VAPID_PUBLIC_KEY') && env('VAPID_PRIVATE_KEY'))
+export const vapidPublic = () => env('VAPID_PUBLIC_KEY').trim()
+const vapidPrivate = () => env('VAPID_PRIVATE_KEY').trim()
+export const pushReady = () => !!(vapidPublic() && vapidPrivate())
+// confere se as chaves foram coladas inteiras (pública: 87 caracteres, privada: 43)
+export function vapidProblem() {
+  const pub = vapidPublic(), pri = vapidPrivate()
+  if (!pub || !pri) return 'Faltam VAPID_PUBLIC_KEY ou VAPID_PRIVATE_KEY na Vercel.'
+  if (pub.length !== 87) return `A VAPID_PUBLIC_KEY está incompleta (${pub.length} de 87 caracteres). Copie de novo usando o botão Copiar do /admin.`
+  if (pri.length !== 43) return `A VAPID_PRIVATE_KEY está incompleta (${pri.length} de 43 caracteres). Copie de novo usando o botão Copiar do /admin.`
+  return ''
+}
 
 let configured = false
 function setup() {
   if (configured) return
-  webpush.setVapidDetails(env('VAPID_SUBJECT') || 'mailto:admin@nos-app.local', env('VAPID_PUBLIC_KEY'), env('VAPID_PRIVATE_KEY'))
+  webpush.setVapidDetails((env('VAPID_SUBJECT') || 'mailto:admin@nos-app.local').trim(), vapidPublic(), vapidPrivate())
   configured = true
 }
 
