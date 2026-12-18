@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom'
+import { GlassTabs } from '@/components/liquid-glass'
 import { useAuth } from '../context/AuthContext'
 import { useTable } from '../hooks/useTable'
 import { C, Icons, Modal, Field, Input, Btn, Select } from './ui'
@@ -28,35 +29,13 @@ export function BottomNav() {
       padding: 0,
       display: 'flex', justifyContent: 'center',
     }}>
-      <div style={{
-        display: 'flex', gap: 3,
-        background: 'rgba(255,255,255,0.45)',
-        backdropFilter: 'blur(32px) saturate(180%)',
-        WebkitBackdropFilter: 'blur(32px) saturate(180%)',
-        borderRadius: 100, padding: '6px 8px',
-        border: '1px solid rgba(255,255,255,0.55)',
-        boxShadow: '0 8px 32px rgba(14,14,12,0.14)',
-      }}>
-        {NAV.map(({ path, Icon, label }) => {
-          const active = pathname === path || (path !== '/' && pathname.startsWith(path))
-          return (
-            <button
-              key={path}
-              onClick={() => navigate(path)}
-              title={label}
-              style={{
-                width: 46, height: 46, borderRadius: '50%', border: 'none',
-                cursor: 'pointer', background: active ? C.black : 'transparent',
-                color: active ? C.lime : C.black,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                transition: 'background 0.18s',
-              }}
-            >
-              <Icon />
-            </button>
-          )
-        })}
-      </div>
+      <GlassTabs
+        aria-label="Navegação"
+        size="lg"
+        value={NAV.find(n => pathname === n.path || (n.path !== '/' && pathname.startsWith(n.path)))?.path ?? null}
+        onValueChange={path => navigate(path)}
+        options={NAV.map(({ path, Icon, label }) => ({ value: path, label: '', icon: <Icon />, 'aria-label': label }))}
+      />
     </nav>
   )
 }
