@@ -78,13 +78,13 @@ export function Input({ value, onChange, placeholder, type='text', style, as:Tag
           border:`1.5px solid ${focused?C.black:'rgba(14,14,12,0.08)'}`,
           borderRadius:18, padding:'12px 16px',
           fontSize:16, fontWeight:500, color:C.black, outline:'none',
-          resize:'vertical', minHeight:78, fontFamily:'inherit', ...style
+          resize:'vertical', minHeight:78, fontFamily:'inherit', boxSizing:'border-box', minWidth:0, maxWidth:'100%', ...style
         }}
       />
     )
   }
   return (
-    <div style={{width:'100%', ...style}}>
+    <div style={{width:'100%', minWidth:0, maxWidth:'100%', ...style}}>
       <GlassInput className="w-full" value={value??''} onValueChange={v=>onChange(v??'')} placeholder={placeholder} type={type} onKeyDown={onKeyDown} />
     </div>
   )
@@ -93,7 +93,7 @@ export function Input({ value, onChange, placeholder, type='text', style, as:Tag
 export function Select({ value, onChange, options, style }) {
   const opts = options.map(o => ({ raw:o.value??o, value:String(o.value??o), label:o.label??o }))
   return (
-    <div style={{width:'100%', ...style}}>
+    <div style={{width:'100%', minWidth:0, maxWidth:'100%', ...style}}>
       <GlassSelect
         className="w-full" label={<span className="sr-only">Selecionar</span>} options={opts.map(({value,label})=>({value,label}))}
         value={value==null?null:String(value)}
@@ -117,7 +117,7 @@ export function Modal({ open, onClose, title, children, maxWidth=480 }) {
     <GlassDialog open={!!open} onOpenChange={o => { if (!o) onClose?.() }}>
       <GlassDialogContent style={{ maxWidth:`min(94vw, ${maxWidth}px)`, width:'100%' }}>
         <GlassDialogTitle className={title ? '' : 'sr-only'}>{title || 'Janela'}</GlassDialogTitle>
-        <div className="min-h-0 overflow-y-auto" style={{ maxHeight:'70vh', padding:'10px 14px 22px', margin:'-10px -14px' }}>{children}</div>
+        <div className="min-h-0 min-w-0 overflow-y-auto overflow-x-hidden" style={{ maxHeight:'70vh', padding:'10px 14px 22px', margin:'-10px -14px' }}>{children}</div>
       </GlassDialogContent>
     </GlassDialog>
   )
