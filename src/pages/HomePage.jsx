@@ -165,7 +165,7 @@ export default function HomePage() {
     document.addEventListener('visibilitychange', f); window.addEventListener('focus', f)
     return () => { document.removeEventListener('visibilitychange', f); window.removeEventListener('focus', f) }
   }, [refetchTasks])
-  const { data: appointments } = useTable('appointments', 'scheduled_at')
+  const { data: appointments, update: updAppt } = useTable('appointments', 'scheduled_at')
   const { data: pets } = useTable('pets')
   const { data: racaoRows } = useTable('rac_data')
   const { data: petVaccines } = useTable('pet_vaccines')
@@ -413,9 +413,10 @@ export default function HomePage() {
             const [tbg,tc] = catColors[a.category] || catColors.Outros
             return (
               <div key={a.id} style={{display:'flex',alignItems:'center',gap:12,padding:'9px 12px',background:'rgba(14,14,12,.04)',borderRadius:14,marginBottom:6}}>
-                <div style={{fontSize:11,fontWeight:800,minWidth:36}}>{a.time||'—'}</div>
+                <Checkbox checked={!!a.done} onChange={async()=>{ const {error}=await updAppt(a.id,{done:!a.done}); if(error) alert('Não consegui marcar como concluído: '+error.message) }}/>
+                <div style={{fontSize:11,fontWeight:800,minWidth:36,color:a.done?C.muted:C.black}}>{a.time||'—'}</div>
                 <div style={{flex:1}}>
-                  <div style={{fontSize:13,fontWeight:600}}>{a.title}</div>
+                  <div style={{fontSize:13,fontWeight:600,textDecoration:a.done?'line-through':'none',color:a.done?C.muted:C.black}}>{a.title}</div>
                   <div style={{fontSize:11,color:C.muted}}>{a.who}</div>
                 </div>
                 <Tag bg={tbg} color={tc}>{a.category}</Tag>

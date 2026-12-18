@@ -26,46 +26,62 @@ export function AgendaPage() {
 
 // ── Compromissos ──────────────────────────────────────────────────────────────
 function CompromissosTab() {
-  const { data, loading, insert, remove } = useTable('appointments', 'scheduled_at')
+  const { data, loading, insert, update, remove } = useTable('appointments', 'scheduled_at')
   const [open, setOpen] = useState(false)
-  const [form, setForm] = useState({ title: '', scheduled_at: '', time: '', who: 'Ambos', category: 'Outros' })
+  const [editId, setEditId] = useState(null)
+  const blank = { title: '', scheduled_at: '', time: '', who: 'Ambos', category: 'Outros' }
+  const [form, setForm] = useState(blank)
   const set = k => v => setForm(p => ({ ...p, [k]: v }))
 
   const CATS = ['Casamento','Saúde','Família','Trabalho','Outros']
   const CAT_COLOR = { Casamento:'#E8F0FE', Saúde:'#E8F5ED', Família:'#FEF0E8', Trabalho:'#F0E8FE', Outros:'rgba(14,14,12,.07)' }
   const CAT_TEXT  = { Casamento:'#2A5AC0', Saúde:'#1a7a3e', Família:'#C0603A', Trabalho:'#8A2AC0', Outros:C.muted }
 
+  function openNew() { setForm(blank); setEditId(null); setOpen(true) }
+  function openEdit(a) {
+    setForm({ title: a.title || '', scheduled_at: a.scheduled_at || '', time: a.time || '', who: a.who || 'Ambos', category: a.category || 'Outros' })
+    setEditId(a.id); setOpen(true)
+  }
   async function save() {
     if (!form.title.trim()) return
-    await insert(form)
-    setForm({ title: '', scheduled_at: '', time: '', who: 'Ambos', category: 'Outros' })
+    const row = { ...form, title: form.title.trim(), scheduled_at: form.scheduled_at || null }
+    const { error } = editId ? await update(editId, row) : await insert(row)
+    if (error) { alert('Não consegui salvar o compromisso: ' + error.message); return }
+    setForm(blank); setEditId(null)
     setOpen(false)
   }
+  async function toggleDone(a) {
+    const { error } = await update(a.id, { done: !a.done })
+    if (error) alert('Não consegui marcar como concluído: ' + error.message + '\n(Se a coluna "done" ainda não existe, rode o schema_agenda.sql no Supabase.)')
+  }
 
-  const sorted = [...data].sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at))
+  // pendentes por data; concluídos vão para o fim
+  const sorted = [...data].sort((a, b) => (a.done === b.done ? new Date(a.scheduled_at) - new Date(b.scheduled_at) : a.done ? 1 : -1))
 
   return (
     <>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:14 }}>
         <span style={{ fontSize:15, fontWeight:800 }}>Próximos compromissos</span>
-        <Btn variant="secondary" size="sm" onClick={() => setOpen(true)}><Icons.Plus /> Novo</Btn>
+        <Btn variant="secondary" size="sm" onClick={openNew}><Icons.Plus /> Novo</Btn>
       </div>
       {loading ? <Spinner /> : sorted.length === 0 ? <Empty icon="🗓" title="Nenhum compromisso" subtitle="Adicione o primeiro" /> :
         <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
           {sorted.map(a => (
-            <div key={a.id} style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 14px', background:C.white, borderRadius:16, border:`1px solid ${C.border}` }}>
-              <div style={{ fontSize:12, fontWeight:800, minWidth:36 }}>{a.time || a.scheduled_at || '—'}</div>
+            <div key={a.id} style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 14px', background:C.white, borderRadius:16, border:`1px solid ${C.border}`, opacity:a.done?.6:1 }}>
+              <Checkbox checked={!!a.done} onChange={() => toggleDone(a)} />
+              <div style={{ fontSize:12, fontWeight:800, minWidth:36, color:a.done?C.muted:C.black }}>{a.time || a.scheduled_at || '—'}</div>
               <div style={{ flex:1 }}>
-                <div style={{ fontSize:13, fontWeight:700 }}>{a.title}</div>
+                <div style={{ fontSize:13, fontWeight:700, textDecoration:a.done?'line-through':'none', color:a.done?C.muted:C.black }}>{a.title}</div>
                 <div style={{ fontSize:11, color:C.muted }}>{a.who}</div>
               </div>
               <Tag bg={CAT_COLOR[a.category]||'rgba(14,14,12,.07)'} color={CAT_TEXT[a.category]||C.muted}>{a.category}</Tag>
-              <button onClick={() => remove(a.id)} style={{ background:'none', border:'none', cursor:'pointer', color:C.muted, padding:4, lineHeight:0 }}><Icons.Trash /></button>
+              <button onClick={() => openEdit(a)} title="Editar" aria-label="Editar compromisso" style={{ background:'none', border:'none', cursor:'pointer', color:C.muted, padding:4, lineHeight:0 }}><Icons.Edit /></button>
+              <button onClick={() => remove(a.id)} title="Excluir" aria-label="Excluir compromisso" style={{ background:'none', border:'none', cursor:'pointer', color:C.muted, padding:4, lineHeight:0 }}><Icons.Trash /></button>
             </div>
           ))}
         </div>
       }
-      <Modal open={open} onClose={() => setOpen(false)} title="Novo compromisso">
+      <Modal open={open} onClose={() => setOpen(false)} title={editId ? 'Editar compromisso' : 'Novo compromisso'}>
         <Field label="Título"><Input value={form.title} onChange={set('title')} placeholder="Ex: Visita ao buffet" /></Field>
         <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
           <Field label="Data"><Input value={form.scheduled_at} onChange={set('scheduled_at')} type="date" /></Field>
@@ -87,8 +103,11 @@ function CompromissosTab() {
 function TarefasTab() {
   const { data, loading, insert, update, remove } = useTable('tasks')
   const [open, setOpen] = useState(false)
+  const [editId, setEditId] = useState(null)
   const [form, setForm] = useState({ title: '', responsible: 'Ambos', recurrent: false })
   const set = k => v => setForm(p => ({ ...p, [k]: v }))
+  function openNew() { setForm({ title: '', responsible: 'Ambos', recurrent: false }); setEditId(null); setOpen(true) }
+  function openEdit(t) { setForm({ title: t.title || '', responsible: t.responsible || 'Ambos', recurrent: !!t.recurrent }); setEditId(t.id); setOpen(true) }
 
   const RESP_C = { Erick:['#E8F0FE','#2A5AC0'], Gabi:['#F0E8FE','#8A2AC0'], Ambos:['rgba(14,14,12,.07)',C.muted] }
   const pending = data.filter(t => !t.done)
@@ -96,9 +115,11 @@ function TarefasTab() {
 
   async function save() {
     if (!form.title.trim()) return
-    const { error } = await insert({ ...form, title: form.title.trim(), done: false })
+    const { error } = editId
+      ? await update(editId, { ...form, title: form.title.trim() })
+      : await insert({ ...form, title: form.title.trim(), done: false })
     if (error) { alert('Não consegui salvar a tarefa: ' + error.message); return }
-    setForm({ title: '', responsible: 'Ambos', recurrent: false })
+    setForm({ title: '', responsible: 'Ambos', recurrent: false }); setEditId(null)
     setOpen(false)
   }
 
@@ -112,7 +133,8 @@ function TarefasTab() {
           {t.recurrent && <span style={{ fontSize:10, color:C.muted, marginLeft:8 }}>↻ recorrente</span>}
         </div>
         <Tag bg={bc} color={tc}>{t.responsible}</Tag>
-        <button onClick={() => remove(t.id)} style={{ background:'none', border:'none', cursor:'pointer', color:C.muted, padding:4, lineHeight:0 }}><Icons.Trash /></button>
+        <button onClick={() => openEdit(t)} title="Editar" aria-label="Editar tarefa" style={{ background:'none', border:'none', cursor:'pointer', color:C.muted, padding:4, lineHeight:0 }}><Icons.Edit /></button>
+        <button onClick={() => remove(t.id)} title="Excluir" aria-label="Excluir tarefa" style={{ background:'none', border:'none', cursor:'pointer', color:C.muted, padding:4, lineHeight:0 }}><Icons.Trash /></button>
       </div>
     )
   }
@@ -121,7 +143,7 @@ function TarefasTab() {
     <>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:14 }}>
         <span style={{ fontSize:15, fontWeight:800 }}>Tarefas da casa</span>
-        <Btn variant="secondary" size="sm" onClick={() => setOpen(true)}><Icons.Plus /> Adicionar</Btn>
+        <Btn variant="secondary" size="sm" onClick={openNew}><Icons.Plus /> Adicionar</Btn>
       </div>
       {loading ? <Spinner /> : <>
         <Card style={{ padding:0, overflow:'hidden', marginBottom:12 }}>
@@ -137,7 +159,7 @@ function TarefasTab() {
           </Card>
         </>}
       </>}
-      <Modal open={open} onClose={() => setOpen(false)} title="Nova Tarefa">
+      <Modal open={open} onClose={() => setOpen(false)} title={editId ? 'Editar tarefa' : 'Nova Tarefa'}>
         <Field label="Tarefa"><Input value={form.title} onChange={set('title')} placeholder="Ex: Limpar banheiro" /></Field>
         <Field label="Responsável"><Segmented options={['Ambos','Erick','Gabi']} value={form.responsible} onChange={set('responsible')} /></Field>
         <Field label="Recorrente?">

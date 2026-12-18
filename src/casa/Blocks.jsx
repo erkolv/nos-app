@@ -76,11 +76,20 @@ function CamModal({ cam, onClose }) {
   )
 }
 
-export function SegurancaCard({ devices, house, reload, toast }) {
+export function SegurancaCard({ devices, house, reload, toast, devErr }) {
   const g = gateOf(devices), cams = camsOf(devices)
   const [cam, setCam] = useState(null)
   const [pin, setPin] = useState(false)
-  if (!g && !cams.length) return null
+  if (!g && !cams.length) {
+    return (
+      <Tile>
+        <div style={lab}>Segurança</div>
+        <div style={{ fontSize: 13, color: 'rgba(17,17,17,.5)', lineHeight: 1.5 }}>
+          {devErr || 'Nenhuma câmera ou portão encontrado na conta Tuya. Abra o painel /admin para ver os dispositivos e escolher o portão.'}
+        </div>
+      </Tile>
+    )
+  }
   const st = !g ? null : g.aberto === true ? { t: 'aberto', c: C.err } : g.aberto === false ? { t: 'trancado', c: '#1f9d55' } : { t: 'sem sensor', c: C.muted }
 
   async function abrir(code) {
