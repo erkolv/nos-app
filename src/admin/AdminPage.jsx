@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { casaApi } from '../lib/casa'
+import DeployButton from './DeployButton'
 
 const mut = 'rgba(17,17,17,.5)'
 const Row = ({ ok, label, hint }) => (
@@ -50,7 +51,10 @@ export default function AdminPage() {
             <h1 style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-1px', lineHeight: 1.08 }}>Admin</h1>
             <p style={{ color: mut, fontSize: 14, fontWeight: 500, marginTop: 6 }}>Configuração da casa e do Jarvis</p>
           </div>
-          <Link to="/" className="gl-pill" style={{ textDecoration: 'none' }}>Voltar ao Nós</Link>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            <DeployButton onDone={load} />
+            <Link to="/" className="gl-pill" style={{ textDecoration: 'none' }}>Voltar ao Nós</Link>
+          </div>
         </div>
 
         {err && <div className="gl" style={{ color: '#e0453a', fontWeight: 600, fontSize: 14 }}>{err}</div>}

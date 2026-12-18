@@ -1,6 +1,10 @@
+@layer theme, base, utilities;
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+@layer base { *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; } }
 
 :root {
   --bg:    #E9EAEE;
@@ -101,3 +105,6 @@ body::before { content:''; position:fixed; inset:-15%; z-index:-1; filter:blur(1
 .k-left .gl,.k-right .gl{margin-bottom:0}
 .k-falar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:26;display:flex;align-items:center;gap:12px;padding:18px 34px;border:none;cursor:pointer;font-family:inherit;border-radius:999px;background:#0E0E0C;color:#fff;font-size:18px;font-weight:600;box-shadow:0 14px 40px rgba(14,14,12,.28)}
 .k-lock{position:fixed;top:16px;right:16px;z-index:26;border:none;cursor:pointer;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.45);color:#111;display:grid;place-items:center;opacity:.55}
+
+/* O vidro (kit Liquid Glass) curva o que está atrás: a cor de fundo do app */
+:root { --glass-surface: #E9EAEE; }
