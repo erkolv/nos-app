@@ -82,6 +82,8 @@ export const envStatus = () => ({
   tuyaEndpoint: T.ep,
   claude: !!env('ANTHROPIC_KEY'),
   admins: !!env('ADMIN_EMAILS'),
+  push: !!(env('VAPID_PUBLIC_KEY') && env('VAPID_PRIVATE_KEY')),
+  cron: !!(env('CRON_SECRET') && env('SUPABASE_SERVICE_KEY')),
 })
 export const tuyaReady = () => !!(T.id && T.secret && T.uid)
 

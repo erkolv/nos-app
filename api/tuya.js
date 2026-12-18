@@ -1,4 +1,5 @@
 // Casa: luzes, portão e câmeras (Tuya). Só responde para quem está logado no Nós.
+import { notifyPartner } from './push.js'
 import { send, requireUser, rest, pinHash, tuya, tuyaDevices, tuyaReady, loadGate } from './_lib.js'
 
 const ID = /^[A-Za-z0-9_-]+$/
@@ -36,6 +37,7 @@ export default async function handler(req, res) {
       if (!saved) return send(res, 400, { ok: false, error: 'crie o código de segurança antes' })
       if (pinHash(String(body.pin || '')) !== saved) return send(res, 403, { ok: false, error: 'código incorreto' })
       await tuya('POST', `/v1.0/devices/${encodeURIComponent(g.id)}/commands`, { commands: [{ code: g.code, value: g.value }] })
+      await notifyPartner(who, 'gate_open')
       return send(res, 200, { ok: true })
     }
 

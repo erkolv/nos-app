@@ -5,6 +5,7 @@ import { useTable } from '../hooks/useTable'
 import { supabase } from '../lib/supabase'
 import { C, brl, Card, Btn, Input, Field, Modal, Tag, SubTabs, SecHead, Empty, Spinner, Icons, Toggle } from '../components/ui'
 import { PageShell } from '../components/Layout'
+import PushCard from '../components/PushCard'
 
 export default function MaisPage() {
   const location = useLocation()
@@ -601,6 +602,8 @@ function PerfilTab() {
   return (
     <>
       <div style={{fontSize:15,fontWeight:800,marginBottom:14}}>⚙️ Perfil & Configurações</div>
+
+      <PushCard />
 
       {/* Perfis com foto */}
       <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'.5px',color:C.muted,marginBottom:8}}>Perfis</div>
