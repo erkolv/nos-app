@@ -178,8 +178,11 @@ function PetTab() {
   function openEditPet(p){ setPetForm({...p}); setPetEditId(p.id); setPetOpen(true) }
   async function savePet() {
     if (!petForm.name.trim()) return
-    if (petEditId) await pUpdate(petEditId, petForm)
-    else await pInsert(petForm)
+    // data vazia vira nulo (o banco recusa texto vazio em coluna de data); campos de controle não vão junto
+    const row = { name: petForm.name.trim(), species: petForm.species || 'Cachorro', breed: petForm.breed || '', birthdate: petForm.birthdate || null }
+    if (petForm.photo_url) row.photo_url = petForm.photo_url
+    const { error } = petEditId ? await pUpdate(petEditId, row) : await pInsert(row)
+    if (error) { alert('Não consegui salvar o pet: ' + error.message); return }
     setPetOpen(false)
   }
 
@@ -187,8 +190,9 @@ function PetTab() {
   function openEditVac(v)    { setVacForm({...v, cost:String(v.cost||'')}); setVacEditId(v.id); setVacOpen(true) }
   async function saveVac() {
     if (!vacForm.name.trim()) return
-    const row = {...vacForm, cost:Number(vacForm.cost)||0}
-    if (vacEditId) await vUpdate(vacEditId, row); else await vInsert(row)
+    const row = {...vacForm, cost:Number(vacForm.cost)||0, applied_at:vacForm.applied_at||null, next_at:vacForm.next_at||null}
+    const { error } = vacEditId ? await vUpdate(vacEditId, row) : await vInsert(row)
+    if (error) { alert('Não consegui salvar a vacina: ' + error.message); return }
     setVacOpen(false)
   }
 
@@ -205,9 +209,10 @@ function PetTab() {
     setRacOpen(true)
   }
   async function saveRac() {
-    const row = {...racForm, days_estimate:Number(racForm.days_estimate)||25}
+    const row = {...racForm, days_estimate:Number(racForm.days_estimate)||25, opened_at:racForm.opened_at||null}
     const ex = racaoRows.find(r=>r.pet_id===racForm.pet_id)
-    if (ex) await rUpdate(ex.id, row); else await rInsert(row)
+    const { error } = ex ? await rUpdate(ex.id, row) : await rInsert(row)
+    if (error) { alert('Não consegui salvar a ração: ' + error.message); return }
     setRacOpen(false)
   }
 
