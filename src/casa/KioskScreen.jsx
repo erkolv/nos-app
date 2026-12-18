@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { C, Modal } from '../components/ui'
 import { hashPin, setKiosk } from '../lib/casa'
 import { useCasa } from './useCasa'
-import { ClimaCard, SegurancaCard, ValentimCard, JarvisSheet, I } from './Blocks'
+import { ClimaCard, SegurancaCard, LuzesCard, ValentimCard, JarvisSheet, I } from './Blocks'
 import { useToast } from './CasaPage'
 import PinPad from './PinPad'
 
@@ -39,7 +39,6 @@ export default function KioskScreen() {
 
   const recados = casa.messages.slice().sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')).slice(0, 4)
   const eventos = casa.proximos.slice(0, 4)
-  const lights = casa.devices.filter((d) => !d.gate && d.switches.length).flatMap((d) => d.switches.map((s) => ({ ...s, id: d.id, name: d.name, online: d.online })))
   const dia = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
@@ -63,19 +62,7 @@ export default function KioskScreen() {
           <div>
             <ClimaCard weather={casa.weather} big />
             <SegurancaCard devices={casa.devices} house={casa.house} reload={casa.loadDevices} toast={toast} />
-            <div className="gl casa-rise">
-              <div style={lab}>Luzes</div>
-              {!lights.length ? <div style={{ fontSize: 13, color: C.muted }}>Nenhuma luz encontrada.</div> : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', gap: 12 }}>
-                  {lights.map((l) => (
-                    <button key={l.id + l.code} disabled={!l.online} className={`gl-dev ${l.value ? 'on' : ''}`} onClick={() => casa.setSwitch(l.id, l.code, !l.value).catch((e) => toast(e.message))}>
-                      <span className="ic">{I.bulb}</span>
-                      <span><b>{l.name}</b><small>{l.online ? (l.value ? 'Ligado' : 'Desligado') : 'Sem conexão'}</small></span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            <LuzesCard devices={casa.devices} devErr={casa.devErr} setSwitch={casa.setSwitch} toast={toast} />
           </div>
 
           <div>
