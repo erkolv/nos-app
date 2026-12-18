@@ -143,8 +143,13 @@ export function Tag({ children, bg='rgba(14,14,12,0.07)', color=C.muted, style }
   return <span style={{display:'inline-block',background:bg,color,fontSize:10,fontWeight:800,padding:'2px 8px',borderRadius:100,letterSpacing:0.2,...style}}>{children}</span>
 }
 
+// O vidro claro some em cima de um cartão de vidro; o anel mantém a caixa visível quando está vazia.
 export function Checkbox({ checked, onChange }) {
-  return <GlassCheckbox checked={!!checked} onChange={() => onChange?.()} label="" shape="circle" color="#151515" size="md" />
+  return (
+    <span style={{ display:'inline-flex', flexShrink:0, borderRadius:'50%', boxShadow: checked ? 'none' : 'inset 0 0 0 1.5px rgba(14,14,12,.32)', background: checked ? 'transparent' : 'rgba(255,255,255,.55)' }}>
+      <GlassCheckbox checked={!!checked} onChange={() => onChange?.()} label="" shape="circle" color="#151515" size="md" />
+    </span>
+  )
 }
 
 export function Toggle({ checked, onChange, label }) {
