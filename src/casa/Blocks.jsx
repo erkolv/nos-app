@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Hls from 'hls.js'
 import qrcode from 'qrcode-generator'
+import { GlassButton } from '@/components/liquid-glass'
 import { C, Modal, Toggle } from '../components/ui'
 import { casaApi, hashPin, WMO, PIN_LEN, setKiosk } from '../lib/casa'
 import { WxArt, WX_BG, wxKind, isDay } from './Wx'
@@ -8,7 +9,9 @@ import { gateOf, camsOf, lightsOf } from './useCasa'
 import PinPad from './PinPad'
 
 export const Tile = ({ children, className = '', style }) => <div className={`gl casa-rise ${className}`} style={style}>{children}</div>
-const Btn = ({ children, onClick, disabled, variant = 'primary', size, style }) => <button className={`gl-pill ${variant === 'primary' ? 'dark' : ''}`} disabled={disabled} onClick={onClick} style={{ ...(size === 'sm' ? { padding: '8px 15px', fontSize: 13 } : {}), ...(variant === 'ghost' ? { background: 'transparent', boxShadow: 'none', padding: '8px 4px' } : {}), ...style }}>{children}</button>
+const Btn = ({ children, onClick, disabled, variant = 'primary', size, style }) => (variant === 'ghost'
+  ? <button disabled={disabled} onClick={onClick} style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600, fontSize: 13, color: 'rgba(17,17,17,.5)', padding: '8px 4px', ...style }}>{children}</button>
+  : <GlassButton material={variant === 'primary' ? 'tinted' : 'clear'} className={variant === 'primary' ? 'bg-neutral-900 text-white' : ''} size={size === 'sm' ? 'sm' : 'md'} disabled={disabled} onClick={onClick} style={style}>{children}</GlassButton>)
 const Input = ({ value, onChange, placeholder, onKeyDown }) => <input className="gl-in" value={value ?? ''} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} onKeyDown={onKeyDown} />
 const lab = { fontSize: 15, fontWeight: 600, color: '#111', marginBottom: 16, letterSpacing: '-.2px' }
 const Ico = ({ d, size = 18 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{d}</svg>

@@ -4,7 +4,12 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
-@layer base { *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; } }
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+  /* o que o kit espera dos campos e botões (o que o preflight do Tailwind faria) */
+  button, input, select, optgroup, textarea { font: inherit; letter-spacing: inherit; color: inherit; background-color: transparent; border-radius: 0; opacity: 1; }
+  button { cursor: pointer; }
+}
 
 :root {
   --bg:    #E9EAEE;
