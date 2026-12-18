@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import './index.css'
+import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
 
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { TopBar, BottomNav } from './components/Layout'
@@ -61,9 +62,16 @@ function PublicRoute({ children }) {
   return children
 }
 
+// Os avisos do app (alert) passam a aparecer como avisos de vidro, sem travar a tela
+window.alert = (m) => {
+  const t = String(m ?? '')
+  if (/n[ãa]o consegui|erro|falha|incorret/i.test(t)) toast.error(t); else toast.info(t)
+}
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <AuthProvider>
+      <GlassToaster />
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />

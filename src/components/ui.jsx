@@ -20,6 +20,12 @@ export const daysLeft = (weddingDateStr) => {
 
 // ─── PRIMITIVES ──────────────────────────────────────────────────────────────
 import { useState } from 'react'
+import { GlassButton, GlassTabs } from '@/components/liquid-glass'
+import { GlassInput } from '@/components/liquid-glass/glass-input'
+import { GlassSelect } from '@/components/liquid-glass/glass-select'
+import { GlassDialog, GlassDialogContent, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+import GlassSwitch from '@/components/liquid-glass/controls/Switch'
+import GlassCheckbox from '@/components/liquid-glass/controls/Checkbox'
 
 export function Card({ children, style, variant='white', onClick, className }) {
   const bg = {white:C.white,dark:C.black,lime:C.lime,warm:'#FAFAF6',blue:'#C5E8F0'}[variant]
@@ -31,57 +37,69 @@ export function Card({ children, style, variant='white', onClick, className }) {
   )
 }
 
+// Botão de vidro (kit Liquid Glass). 'ghost' continua um botão simples, sem vidro.
+const BTN_LOOK = {
+  primary:   { material:'tinted', cls:'bg-neutral-900 text-white' },
+  secondary: { material:'clear',  cls:'' },
+  danger:    { material:'tinted', cls:'bg-[#E03A2E] text-white' },
+  warn:      { material:'tinted', cls:'bg-[#FF9F0A] text-white' },
+}
 export function Btn({ children, onClick, variant='primary', size='md', style, disabled }) {
-  const s = {
-    primary:   {bg:C.black, color:C.lime, border:'none'},
-    secondary: {bg:'#E0DDD6', color:C.black, border:'1.5px solid rgba(14,14,12,0.18)'},
-    danger:    {bg:'#FEE8E2', color:C.err, border:'none'},
-    ghost:     {bg:'transparent', color:C.muted, border:'none'},
-    warn:      {bg:'#FFF4E0', color:'#D4882A', border:'none'},
-  }[variant]
-  const sz = {sm:'6px 14px', md:'10px 20px', lg:'13px 26px'}
-  const fs = {sm:11, md:13, lg:14}
+  if (variant==='ghost') {
+    return (
+      <button onClick={disabled?undefined:onClick} style={{
+        display:'inline-flex', alignItems:'center', gap:5, padding:{sm:'6px 10px',md:'10px 14px',lg:'13px 18px'}[size],
+        borderRadius:100, border:'none', background:'transparent', color:C.muted, fontWeight:700,
+        fontSize:{sm:12,md:13,lg:14}[size], cursor:disabled?'not-allowed':'pointer', opacity:disabled?0.5:1,
+        whiteSpace:'nowrap', flexShrink:0, fontFamily:'inherit', ...style
+      }}>{children}</button>
+    )
+  }
+  const look = BTN_LOOK[variant] || BTN_LOOK.primary
   return (
-    <button onClick={disabled?undefined:onClick} style={{
-      display:'inline-flex', alignItems:'center', gap:5,
-      padding:sz[size], borderRadius:100, border:s.border,
-      background:s.bg, color:s.color, fontWeight:800, fontSize:fs[size],
-      cursor:disabled?'not-allowed':'pointer', opacity:disabled?0.5:1,
-      whiteSpace:'nowrap', flexShrink:0, fontFamily:'inherit', ...style
-    }}>{children}</button>
+    <GlassButton material={look.material} size={size} className={look.cls} disabled={disabled} onClick={onClick} style={{flexShrink:0, ...style}}>
+      {children}
+    </GlassButton>
   )
 }
 
 export function Input({ value, onChange, placeholder, type='text', style, as:Tag='input', onKeyDown }) {
   const [focused, setFocused] = useState(false)
+  // Texto de várias linhas continua um campo simples; os demais são campos de vidro.
+  if (Tag==='textarea') {
+    return (
+      <Tag
+        value={value??''} onChange={e=>onChange(e.target.value)}
+        placeholder={placeholder} type={type}
+        onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+        onKeyDown={onKeyDown}
+        style={{
+          width:'100%', background:'rgba(255,255,255,.55)',
+          border:`1.5px solid ${focused?C.black:'rgba(14,14,12,0.08)'}`,
+          borderRadius:18, padding:'12px 16px',
+          fontSize:16, fontWeight:500, color:C.black, outline:'none',
+          resize:'vertical', minHeight:78, fontFamily:'inherit', ...style
+        }}
+      />
+    )
+  }
   return (
-    <Tag
-      value={value??''} onChange={e=>onChange(e.target.value)}
-      placeholder={placeholder} type={type}
-      onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-      onKeyDown={onKeyDown}
-      style={{
-        width:'100%', background:'rgba(14,14,12,0.05)',
-        border:`1.5px solid ${focused?C.black:'transparent'}`,
-        borderRadius:12, padding:'10px 13px',
-        fontSize:13, fontWeight:500, color:C.black, outline:'none',
-        resize:Tag==='textarea'?'vertical':undefined,
-        minHeight:Tag==='textarea'?78:undefined, fontFamily:'inherit', ...style
-      }}
-    />
+    <div style={{width:'100%', ...style}}>
+      <GlassInput className="w-full" value={value??''} onValueChange={v=>onChange(v??'')} placeholder={placeholder} type={type} onKeyDown={onKeyDown} />
+    </div>
   )
 }
 
 export function Select({ value, onChange, options, style }) {
+  const opts = options.map(o => ({ raw:o.value??o, value:String(o.value??o), label:o.label??o }))
   return (
-    <select value={value} onChange={e=>onChange(e.target.value)} style={{
-      width:'100%', background:'rgba(14,14,12,0.05)',
-      border:`1.5px solid ${C.border}`, borderRadius:12,
-      padding:'10px 13px', fontSize:13, fontWeight:600,
-      color:C.black, outline:'none', cursor:'pointer', fontFamily:'inherit', ...style
-    }}>
-      {options.map(o=><option key={o.value??o} value={o.value??o}>{o.label??o}</option>)}
-    </select>
+    <div style={{width:'100%', ...style}}>
+      <GlassSelect
+        className="w-full" label={<span className="sr-only">Selecionar</span>} options={opts.map(({value,label})=>({value,label}))}
+        value={value==null?null:String(value)}
+        onValueChange={v => { const o = opts.find(x=>x.value===v); if (o) onChange(o.raw) }}
+      />
+    </div>
   )
 }
 
@@ -95,21 +113,13 @@ export function Field({ label, children, style }) {
 }
 
 export function Modal({ open, onClose, title, children, maxWidth=480 }) {
-  if (!open) return null
   return (
-    <div onClick={e=>e.target===e.currentTarget&&onClose()} style={{
-      position:'fixed', inset:0, background:'rgba(0,0,0,0.42)',
-      zIndex:1000, display:'flex', alignItems:'flex-end', justifyContent:'center'
-    }}>
-      <div style={{
-        background:C.white, borderRadius:'28px 28px 0 0',
-        padding:'22px 20px 40px', width:'100%', maxWidth, maxHeight:'92vh', overflowY:'auto'
-      }}>
-        <div style={{width:38,height:4,borderRadius:100,background:C.border,margin:'0 auto 18px'}}/>
-        {title && <div style={{fontSize:18,fontWeight:900,letterSpacing:'-0.5px',marginBottom:18}}>{title}</div>}
-        {children}
-      </div>
-    </div>
+    <GlassDialog open={!!open} onOpenChange={o => { if (!o) onClose?.() }}>
+      <GlassDialogContent style={{ maxWidth:`min(94vw, ${maxWidth}px)`, width:'100%' }}>
+        <GlassDialogTitle className={title ? '' : 'sr-only'}>{title || 'Janela'}</GlassDialogTitle>
+        <div className="min-h-0 overflow-y-auto" style={{ maxHeight:'70vh', padding:'10px 14px 22px', margin:'-10px -14px' }}>{children}</div>
+      </GlassDialogContent>
+    </GlassDialog>
   )
 }
 
@@ -134,27 +144,11 @@ export function Tag({ children, bg='rgba(14,14,12,0.07)', color=C.muted, style }
 }
 
 export function Checkbox({ checked, onChange }) {
-  return (
-    <div onClick={onChange} style={{
-      width:20,height:20,borderRadius:'50%',flexShrink:0,cursor:'pointer',
-      background:checked?C.black:'transparent',
-      border:`1.5px solid ${checked?C.black:'rgba(14,14,12,0.22)'}`,
-      display:'flex',alignItems:'center',justifyContent:'center',transition:'all 0.15s'
-    }}>
-      {checked && <svg width="9" height="7" viewBox="0 0 9 7" fill="none"><path d="M1 3.5L3.5 6L8 1" stroke={C.lime} strokeWidth="1.8" strokeLinecap="round"/></svg>}
-    </div>
-  )
+  return <GlassCheckbox checked={!!checked} onChange={() => onChange?.()} label="" shape="circle" color="#151515" size="md" />
 }
 
 export function Toggle({ checked, onChange, label }) {
-  return (
-    <div style={{display:'flex',alignItems:'center',gap:10}}>
-      <div onClick={onChange} style={{width:44,height:24,borderRadius:100,cursor:'pointer',background:checked?C.black:'rgba(14,14,12,0.12)',position:'relative',transition:'background 0.2s',flexShrink:0}}>
-        <div style={{width:18,height:18,borderRadius:'50%',background:checked?C.lime:'#fff',position:'absolute',top:3,left:checked?23:3,transition:'left 0.2s',boxShadow:'0 1px 3px rgba(0,0,0,0.2)'}}/>
-      </div>
-      {label && <span style={{fontSize:13,fontWeight:500,color:C.muted}}>{label}</span>}
-    </div>
-  )
+  return <GlassSwitch checked={!!checked} onChange={() => onChange?.()} label={label} color="#151515" size="md" labelSide="right" />
 }
 
 export function Empty({ icon, title, subtitle }) {
@@ -190,17 +184,9 @@ export function SecHead({ title, subtitle, action }) {
 
 export function SubTabs({ tabs, active, onChange }) {
   return (
-    <div style={{display:'flex',gap:5,marginBottom:18,overflowX:'auto',paddingBottom:2}}>
-      {tabs.map(t => (
-        <button key={t.id} onClick={() => onChange(t.id)} style={{
-          padding:'7px 14px',borderRadius:100,whiteSpace:'nowrap',
-          fontSize:12,fontWeight:700,cursor:'pointer',
-          border:`1.5px solid ${active===t.id?C.black:C.border}`,
-          background:active===t.id?C.black:'transparent',
-          color:active===t.id?C.lime:C.black,
-          transition:'all 0.15s', fontFamily:'inherit',
-        }}>{t.label}</button>
-      ))}
+    <div style={{marginBottom:18,overflowX:'auto',paddingBottom:2}}>
+      <GlassTabs aria-label="Seções" size="md" value={active} onValueChange={onChange}
+        options={tabs.map(t => ({ value:t.id, label:t.label }))} />
     </div>
   )
 }
