@@ -1,5 +1,5 @@
 // Casa: luzes, portão e câmeras (Tuya). Só responde para quem está logado no Nós.
-import { send, requireUser, rest, pinHash, tuya, tuyaDevices, tuyaReady, gateCfg } from './_lib.js'
+import { send, requireUser, rest, pinHash, tuya, tuyaDevices, tuyaReady, loadGate } from './_lib.js'
 
 const ID = /^[A-Za-z0-9_-]+$/
 
@@ -12,14 +12,14 @@ export default async function handler(req, res) {
   const body = typeof req.body === 'string' ? safeJson(req.body) : req.body || {}
   try {
     if (action === 'devices') {
-      return send(res, 200, { ok: true, devices: await tuyaDevices() })
+      return send(res, 200, { ok: true, devices: await tuyaDevices(await loadGate(who)) })
     }
 
     if (action === 'command') {
       if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'use POST' })
       const { id, code, value } = body
       if (!ID.test(id || '')) return send(res, 400, { ok: false, error: 'id inválido' })
-      const g = gateCfg()
+      const g = await loadGate(who)
       // o portão nunca é acionado por aqui, nem pelo Jarvis: só pelo botão com código
       if (g.id && id === g.id) return send(res, 403, { ok: false, error: 'o portão só abre pelo botão com código' })
       if (!/^switch[A-Za-z0-9_]*$/.test(code || '') || typeof value !== 'boolean') return send(res, 400, { ok: false, error: 'comando não permitido' })
@@ -29,7 +29,7 @@ export default async function handler(req, res) {
 
     if (action === 'gate_open') {
       if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'use POST' })
-      const g = gateCfg()
+      const g = await loadGate(who)
       if (!g.id) return send(res, 400, { ok: false, error: 'portão não configurado (GATE_ID)' })
       const rows = await rest(who.token, `house_settings?couple_id=eq.${who.coupleId}&select=pin_hash`)
       const saved = rows && rows[0] && rows[0].pin_hash
@@ -42,7 +42,7 @@ export default async function handler(req, res) {
     if (action === 'stream') {
       const id = String(req.query.id || '')
       if (!ID.test(id)) return send(res, 400, { ok: false, error: 'id inválido' })
-      const devs = await tuyaDevices()
+      const devs = await tuyaDevices(await loadGate(who))
       const cam = devs.find((d) => d.id === id && /^sp/i.test(d.category))
       if (!cam) return send(res, 403, { ok: false, error: 'não é uma câmera desta conta' })
       const r = await tuya('POST', `/v1.0/devices/${id}/stream/actions/allocate`, { type: 'hls' })

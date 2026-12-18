@@ -27,3 +27,13 @@ Para ativar:
 4. No app, abra Casa > Ajustes da casa e crie o código de segurança.
 
 O Jarvis nunca abre o portão: a abertura exige o código e é checada no servidor.
+
+## Painel admin
+
+Endereço: `/admin` (ex.: nos-app-delta.vercel.app/admin). Para um endereço separado, adicione na Vercel o domínio `admin.seudominio.com.br` ao mesmo projeto: o app abre direto no painel quando o endereço começa com `admin.`.
+
+1. Rode `schema_admin.sql` no Supabase (depois do `schema_casa.sql`).
+2. Na Vercel, crie `ADMIN_EMAILS` com o seu e-mail de login (vários separados por vírgula). Sem isso ninguém é admin.
+3. Entre no Nós e abra `/admin`. Lá você vê o estado da instalação, escolhe o portão entre os dispositivos da Tuya e confere códigos e câmeras.
+
+As chaves (Tuya, Claude) continuam só na Vercel; o painel mostra se estão configuradas, nunca os valores.

@@ -1,6 +1,6 @@
 /* global process */
 // Jarvis: a inteligência do Nós. Lê os dados do casal (com o login de quem pergunta) e responde.
-import { send, requireUser, rest, tuyaDevices, tuyaReady } from './_lib.js'
+import { send, requireUser, rest, tuyaDevices, tuyaReady, loadGate } from './_lib.js'
 
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5'
 
@@ -20,7 +20,7 @@ export default async function handler(req, res) {
   const hoje = new Date().toISOString().slice(0, 10)
 
   const [devices, pets, vaccines, meals, events, recados, house] = await Promise.all([
-    tuyaReady() ? safe(tuyaDevices, []) : [],
+    tuyaReady() ? safe(async () => tuyaDevices(await loadGate(who)), []) : [],
     safe(() => rest(t, `pets?couple_id=eq.${cid}&select=id,name,species,breed,birthdate`), []),
     safe(() => rest(t, `pet_vaccines?couple_id=eq.${cid}&select=name,next_at,pet_id&next_at=gte.${hoje}&order=next_at.asc&limit=5`), []),
     safe(() => rest(t, `pet_meals?couple_id=eq.${cid}&select=by_name,created_at&order=created_at.desc&limit=6`), []),
