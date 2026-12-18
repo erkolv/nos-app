@@ -31,6 +31,11 @@ export default function AdminPage() {
   }, [])
   useEffect(() => { load() }, [load])
 
+  const [keys, setKeys] = useState(null)
+  async function genKeys() {
+    try { const j = await casaApi('admin?action=vapid_generate', { method: 'POST', body: '{}' }); setKeys(j) } catch (e) { setErr(e.message) }
+  }
+
   const flash = (m) => { setMsg(m); setTimeout(() => setMsg(''), 2600) }
   async function saveGate() {
     try { await casaApi('admin?action=save_gate', { method: 'POST', body: JSON.stringify(g) }); flash('Portão salvo'); load() } catch (e) { flash(e.message) }
@@ -67,6 +72,8 @@ export default function AdminPage() {
             <Row ok={d.schemaCasa} label="Tabelas da Casa criadas" hint="Rode schema_casa.sql no Supabase, e depois schema_admin.sql." />
             <Row ok={d.env.tuya && !d.tuyaError} label="Tuya conectada" hint={d.env.tuya ? (d.tuyaError || `${d.devices.length} dispositivos encontrados · ${d.env.tuyaEndpoint}`) : 'Faltam TUYA_CLIENT_ID, TUYA_SECRET ou TUYA_UID na Vercel.'} />
             <Row ok={d.env.claude} label="Jarvis (Claude) ligado" hint="Variável ANTHROPIC_KEY na Vercel. A cobrança da API é separada da assinatura do Claude." />
+            <Row ok={d.env.push} label="Notificações push ligadas" hint="Gere as chaves no cartão Notificações abaixo e coloque na Vercel: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (Secret) e VAPID_SUBJECT." />
+            <Row ok={d.env.cron} label="Lembretes agendados prontos" hint="Opcional: CRON_SECRET e SUPABASE_SERVICE_KEY (Secret) na Vercel. Sem eles, só os avisos do par e do portão funcionam." />
             <Row ok={d.pinSet} label="Código de segurança criado" hint="Crie em Casa > Ajustes da casa. Daqui você só pode apagar." />
             <Row ok={!!d.gate.id} label="Portão escolhido" hint="Escolha o dispositivo na seção abaixo." />
             <Row ok={cams.length > 0} label={`Câmeras encontradas: ${cams.length}`} hint="Para o vídeo abrir, ative o serviço IoT Video Live Stream no projeto da Tuya." />
@@ -101,6 +108,18 @@ export default function AdminPage() {
                 <div style={{ fontSize: 12, color: mut, marginTop: 2 }}>{Object.keys(x.codes).join(', ')}</div>
               </div>
             ))}
+          </div>
+
+          <div className="gl casa-rise">
+            <div className="gl-t">Notificações</div>
+            <div style={{ fontSize: 13, color: mut, lineHeight: 1.5, marginBottom: 12 }}>
+              Gere um par de chaves e coloque na Vercel (VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY, esta como Secret), junto com VAPID_SUBJECT = mailto:seu@email. Depois faça um redeploy. A chave privada aparece só aqui, uma vez: não mande em conversa.
+            </div>
+            <button className="gl-pill dark" onClick={genKeys}>Gerar chaves</button>
+            {keys && (<div style={{ marginTop: 12, fontSize: 12, wordBreak: 'break-all', lineHeight: 1.5 }}>
+              <div style={{ color: mut }}>VAPID_PUBLIC_KEY</div><div style={{ fontWeight: 600, marginBottom: 8, userSelect: 'all' }}>{keys.publicKey}</div>
+              <div style={{ color: mut }}>VAPID_PRIVATE_KEY (Secret)</div><div style={{ fontWeight: 600, userSelect: 'all' }}>{keys.privateKey}</div>
+            </div>)}
           </div>
 
           <div className="gl casa-rise">

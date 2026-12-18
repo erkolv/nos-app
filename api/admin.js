@@ -1,4 +1,5 @@
 // Painel admin: diagnóstico e configuração da casa. Só responde para os e-mails em ADMIN_EMAILS.
+import { generateVapid } from './_push.js'
 import { send, requireUser, rest, tuyaDevices, tuyaReady, loadGate, isAdmin, envStatus } from './_lib.js'
 
 const ID = /^[A-Za-z0-9_-]*$/
@@ -47,6 +48,12 @@ export default async function handler(req, res) {
       if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'use POST' })
       await rest(who.token, 'house_settings?on_conflict=couple_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ couple_id: cid, pin_hash: '', updated_at: new Date().toISOString() }) })
       return send(res, 200, { ok: true })
+    }
+
+    if (action === 'vapid_generate') {
+      if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'use POST' })
+      const k = generateVapid()
+      return send(res, 200, { ok: true, publicKey: k.publicKey, privateKey: k.privateKey })
     }
 
     return send(res, 400, { ok: false, error: 'action desconhecida' })

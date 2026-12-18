@@ -1,6 +1,11 @@
 import { useEffect, useState, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { notifyPartner } from '../lib/push'
+
+// avisa o par quando algo muda nessas tabelas
+const NEW_KIND = { tasks: 'task_new', appointments: 'appt_new', market_items: 'market_new' }
+const DONE_KIND = { tasks: 'task_done', appointments: 'appt_done' }
 
 export function useTable(table, orderCol = 'created_at') {
   const { coupleId } = useAuth()
@@ -41,7 +46,7 @@ export function useTable(table, orderCol = 'created_at') {
       .from(table)
       .insert({ ...row, couple_id: coupleId })
       .select().single()
-    if (!error && d) setData(prev => [d, ...prev])
+    if (!error && d) { setData(prev => [d, ...prev]); if (NEW_KIND[table]) notifyPartner(NEW_KIND[table], row.title) }
     else if (error) console.warn(`insert ${table}:`, error.message)
     return { data: d, error }
   }
@@ -51,7 +56,11 @@ export function useTable(table, orderCol = 'created_at') {
     const { error } = await supabase
       .from(table).update(updates)
       .eq('id', id).eq('couple_id', coupleId)
-    if (!error) setData(prev => prev.map(r => r.id === id ? { ...r, ...updates } : r))
+    if (!error) {
+      const before = data.find(r => r.id === id)
+      setData(prev => prev.map(r => r.id === id ? { ...r, ...updates } : r))
+      if (DONE_KIND[table] && updates.done === true && before && !before.done) notifyPartner(DONE_KIND[table], before.title)
+    }
     else console.warn(`update ${table}:`, error.message)
     return { error }
   }
