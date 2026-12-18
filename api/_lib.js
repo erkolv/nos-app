@@ -58,12 +58,30 @@ const T = {
   ep: env('TUYA_ENDPOINT', 'https://openapi.tuyaus.com').replace(/\/$/, ''),
   uid: env('TUYA_UID'),
 }
-export const gateCfg = () => ({
-  id: env('GATE_ID'),
-  code: env('GATE_CODE', 'switch_1'),
-  value: env('GATE_VALUE', 'true') !== 'false',
-  statusCode: env('GATE_STATUS_CODE', 'doorcontact_state'),
-  statusOpen: env('GATE_STATUS_OPEN_VALUE', 'true') !== 'false',
+// Configuração do portão: o que o admin salvou no banco vale mais que as variáveis da Vercel.
+export const gateCfg = (row) => ({
+  id: (row && row.gate_id) || env('GATE_ID'),
+  code: (row && row.gate_code) || env('GATE_CODE', 'switch_1'),
+  value: row && row.gate_value != null ? row.gate_value : env('GATE_VALUE', 'true') !== 'false',
+  statusCode: (row && row.gate_status_code) || env('GATE_STATUS_CODE', 'doorcontact_state'),
+  statusOpen: row && row.gate_status_open != null ? row.gate_status_open : env('GATE_STATUS_OPEN_VALUE', 'true') !== 'false',
+})
+export async function loadGate(who) {
+  try {
+    const rows = await rest(who.token, `house_settings?couple_id=eq.${who.coupleId}&select=gate_id,gate_code,gate_value,gate_status_code,gate_status_open`)
+    return gateCfg(rows && rows[0])
+  } catch { return gateCfg(null) }
+}
+export const isAdmin = (who) => {
+  const list = env('ADMIN_EMAILS').toLowerCase().split(/[,\s;]+/).filter(Boolean)
+  return !!who.user.email && list.includes(String(who.user.email).toLowerCase())
+}
+export const envStatus = () => ({
+  supabase: !!(SB_URL && SB_KEY),
+  tuya: !!(T.id && T.secret && T.uid),
+  tuyaEndpoint: T.ep,
+  claude: !!env('ANTHROPIC_KEY'),
+  admins: !!env('ADMIN_EMAILS'),
 })
 export const tuyaReady = () => !!(T.id && T.secret && T.uid)
 
@@ -97,9 +115,8 @@ export async function tuya(method, path, body) {
   return j.result
 }
 
-export async function tuyaDevices() {
+export async function tuyaDevices(g = gateCfg(null)) {
   const res = await tuya('GET', `/v1.0/users/${encodeURIComponent(T.uid)}/devices`)
-  const g = gateCfg()
   return (res || []).map((d) => {
     const codes = {}
     ;(d.status || []).forEach((s) => { if (s.code) codes[s.code] = s.value })

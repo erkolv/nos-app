@@ -11,6 +11,7 @@ import HomePage       from './pages/HomePage'
 import FinanceiroPage from './pages/FinanceiroPage'
 import MaisPage       from './pages/MaisPage'
 import CasaPage       from './casa/CasaPage'
+import AdminPage      from './admin/AdminPage'
 import KioskScreen    from './casa/KioskScreen'
 import { useKiosk }   from './lib/casa'
 import { AgendaPage, ObjetivosPage } from './pages/OtherPages'
@@ -28,6 +29,10 @@ function ProtectedLayout() {
   )
 
   if (!user) return <Navigate to="/login" replace />
+
+  // endereço admin.seudominio: abre direto o painel admin
+  if (location.hostname.startsWith('admin.') && location.pathname === '/') return <Navigate to="/admin" replace />
+  if (location.pathname === '/admin') return <AdminPage />
 
   // Modo Jarvis: tela fixa, sem menu e sem acesso ao resto do Nós
   if (kiosk) return <KioskScreen />
