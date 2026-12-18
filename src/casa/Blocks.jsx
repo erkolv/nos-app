@@ -89,23 +89,23 @@ export function SegurancaCard({ devices, house, reload, toast }) {
   }
   return (
     <Tile>
-      <div style={lab}>Segurança</div>
+      <div style={{ ...lab, display: 'flex', alignItems: 'center', gap: 10 }}><span style={{ color: 'rgba(17,17,17,.5)', display: 'grid' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg></span>Segurança</div>
       {g && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: cams.length ? 14 : 0 }}>
           <div>
-            <div style={{ fontSize: 18, fontWeight: 800, color: st.c, letterSpacing: '-.4px' }}>{g.name} {st.t}</div>
-            <div style={{ fontSize: 11, color: 'rgba(17,17,17,.5)', marginTop: 2 }}>{g.online ? (g.aberto == null ? 'Sem sensor de estado configurado' : 'Lido pelo sensor do portão') : 'Sem conexão com o portão'}</div>
+            <div style={{ fontSize: 24, fontWeight: 600, color: st.c, letterSpacing: '-.01em' }}>{g.name} {st.t}</div>
+            <div style={{ fontSize: 13.5, color: 'rgba(17,17,17,.5)', marginTop: 6 }}>{g.online ? (g.aberto == null ? 'Sem sensor de estado configurado' : 'Lido pelo sensor do portão') : 'Sem conexão com o portão'}</div>
           </div>
-          <Btn disabled={!g.online} onClick={() => (house.pin_hash ? setPin(true) : toast('Crie o código de segurança em Ajustes da casa'))}>{I.unlock}Abrir</Btn>
+          <Btn disabled={!g.online} onClick={() => (house.pin_hash ? setPin(true) : toast('Crie o código de segurança em Ajustes da casa'))}>{I.unlock}Abrir portão</Btn>
         </div>
       )}
       {cams.length > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(130px,1fr))', gap: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', gap: 12, marginTop: g ? 4 : 0 }}>
           {cams.map((c) => (
-            <button key={c.id} className="casa-pop" onClick={() => c.online && setCam(c)} style={{ border: 'none', cursor: c.online ? 'pointer' : 'default', textAlign: 'left', fontFamily: 'inherit', borderRadius: 26, padding: 18, minHeight: 132, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', color: '#fff', background: '#151515', opacity: c.online ? 1 : .55 }}>
-              <span style={{ marginBottom: 'auto' }}>{I.cam}</span>
-              <b style={{ fontSize: 13 }}>{c.name}</b>
-              <small style={{ fontSize: 11, opacity: .75, display: 'flex', alignItems: 'center', gap: 6 }}><i className={c.online ? 'casa-live' : ''} style={{ width: 7, height: 7, borderRadius: '50%', background: c.online ? '#FF453A' : '#9aa' }} />{c.online ? 'Ao vivo' : 'Sem conexão'}</small>
+            <button key={c.id} className="casa-pop" onClick={() => c.online && setCam(c)} style={{ border: 'none', cursor: c.online ? 'pointer' : 'default', textAlign: 'left', fontFamily: 'inherit', position: 'relative', overflow: 'hidden', borderRadius: 22, padding: 14, minHeight: 104, display: 'flex', flexDirection: 'column', gap: 3, justifyContent: 'flex-end', color: '#fff', background: 'linear-gradient(160deg,#2B3140,#4A5266)', boxShadow: '0 8px 22px rgba(20,25,40,.2)', opacity: c.online ? 1 : .8 }}>
+              <span style={{ position: 'absolute', top: 12, left: 14, opacity: .9 }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="6.5" width="13" height="11" rx="3" /><path d="M16 10.5l5-2.5v8l-5-2.5" /></svg></span>
+              <b style={{ fontSize: 15, fontWeight: 600 }}>{c.name}</b>
+              <small style={{ fontSize: 12, opacity: .75, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 6 }}><i className={c.online ? 'casa-live' : ''} style={{ width: 7, height: 7, borderRadius: '50%', background: c.online ? '#FF453A' : '#9aa' }} />{c.online ? 'Ao vivo' : 'Sem conexão'}</small>
             </button>
           ))}
         </div>
