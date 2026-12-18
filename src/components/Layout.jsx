@@ -20,6 +20,14 @@ export function BottomNav() {
   const navigate = useNavigate()
 
   return (
+    <>
+    {/* desfoque em degradê: o conteúdo some suavemente embaixo do menu */}
+    <div aria-hidden style={{
+      position: 'fixed', left: 0, right: 0, bottom: 0, height: 120, zIndex: 499, pointerEvents: 'none',
+      backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)',
+      background: 'linear-gradient(to top, rgba(233,234,238,.78), rgba(233,234,238,0))',
+      maskImage: 'linear-gradient(to top, #000 35%, transparent)', WebkitMaskImage: 'linear-gradient(to top, #000 35%, transparent)',
+    }} />
     <nav style={{
       position: 'fixed', bottom: 20, left: '50%', transform: 'translateX(-50%)',
       zIndex: 500,
@@ -37,6 +45,7 @@ export function BottomNav() {
         options={NAV.map(({ path, Icon, label }) => ({ value: path, label: '', icon: <Icon />, 'aria-label': label }))}
       />
     </nav>
+    </>
   )
 }
 
