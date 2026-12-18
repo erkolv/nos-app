@@ -9,7 +9,7 @@ import { PageShell } from '../components/Layout'
 export default function MaisPage() {
   const location = useLocation()
   // permite navegação direta para aba via state
-  const initialTab = location.state?.tab || 'cameras'
+  const initialTab = location.state?.tab || 'pet'
   const [tab, setTab] = useState(initialTab)
 
   useEffect(() => {
@@ -17,7 +17,6 @@ export default function MaisPage() {
   }, [location.state?.tab])
 
   const TABS = [
-    { id:'cameras', label:'📷 Câmeras' },
     { id:'pet',     label:'🐾 Pet'     },
     { id:'docs',    label:'Documentos' },
     { id:'notas',   label:'Notas'      },
@@ -27,7 +26,6 @@ export default function MaisPage() {
     <PageShell>
       <SecHead title="Mais"/>
       <SubTabs tabs={TABS} active={tab} onChange={setTab}/>
-      {tab==='cameras' && <CamerasTab/>}
       {tab==='pet'     && <PetTab/>}
       {tab==='docs'    && <DocsTab/>}
       {tab==='notas'   && <NotasTab/>}
