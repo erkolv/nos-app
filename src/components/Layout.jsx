@@ -147,8 +147,8 @@ export function TopBar() {
       }}>
         {/* Avatars */}
         <div style={{ display: 'flex' }}>
-          <Avatar name={profile?.name} bg={C.lime} color={C.black} />
-          {partner && <Avatar name={partner.name} bg={C.black} color={C.lime} ml={-8} />}
+          <Avatar name={profile?.name} url={profile?.avatar_url} bg={C.lime} color={C.black} />
+          {partner && <Avatar name={partner.name} url={partner.avatar_url} bg={C.black} color={C.lime} ml={-8} />}
         </div>
 
         {/* Logo centered */}
@@ -189,15 +189,15 @@ export function PageShell({ children }) {
 }
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
-function Avatar({ name, bg, color, ml = 0 }) {
+function Avatar({ name, url, bg, color, ml = 0 }) {
   return (
     <div style={{
       width: 32, height: 32, borderRadius: '50%', background: bg, color,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       fontSize: 11, fontWeight: 800, flexShrink: 0,
-      marginLeft: ml, border: ml ? `2px solid ${C.bg}` : 'none',
+      marginLeft: ml, border: ml ? `2px solid ${C.bg}` : 'none', overflow: 'hidden',
     }}>
-      {(name || '?')[0].toUpperCase()}
+      {url ? <img src={url} alt={name || ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (name || '?')[0].toUpperCase()}
     </div>
   )
 }
