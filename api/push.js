@@ -1,7 +1,7 @@
 /* global process */
 // Notificações push do Nós: chave pública, aviso ao par, teste e lembretes agendados.
 import { send, requireUser, rest, SB_URL } from './_lib.js'
-import { pushTo, pushReady, vapidPublic } from './_push.js'
+import { pushTo, pushReady, vapidPublic, vapidProblem } from './_push.js'
 
 const cut = (s, n) => String(s || '').slice(0, n)
 const KINDS = {
@@ -20,7 +20,7 @@ export default async function handler(req, res) {
   const who = await requireUser(req, res)
   if (!who) return
   try {
-    if (action === 'key') return send(res, 200, { ok: true, ready: pushReady(), key: vapidPublic() })
+    if (action === 'key') { const problem = vapidProblem(); return send(res, 200, { ok: true, ready: pushReady() && !problem, key: vapidPublic(), problem }) }
     if (!pushReady()) return send(res, 500, { ok: false, error: 'Notificações não configuradas no servidor (chaves VAPID)' })
     const body = typeof req.body === 'string' ? safeJson(req.body) : req.body || {}
 

@@ -36,6 +36,10 @@ export default function AdminPage() {
     try { const j = await casaApi('admin?action=vapid_generate', { method: 'POST', body: '{}' }); setKeys(j) } catch (e) { setErr(e.message) }
   }
 
+  async function copyKey(v, nome) {
+    try { await navigator.clipboard.writeText(v); flash(`Chave ${nome} copiada inteira`) } catch { flash('Não consegui copiar. Selecione a chave inteira à mão.') }
+  }
+
   const flash = (m) => { setMsg(m); setTimeout(() => setMsg(''), 2600) }
   async function saveGate() {
     try { await casaApi('admin?action=save_gate', { method: 'POST', body: JSON.stringify(g) }); flash('Portão salvo'); load() } catch (e) { flash(e.message) }
@@ -117,8 +121,10 @@ export default function AdminPage() {
             </div>
             <button className="gl-pill dark" onClick={genKeys}>Gerar chaves</button>
             {keys && (<div style={{ marginTop: 12, fontSize: 12, wordBreak: 'break-all', lineHeight: 1.5 }}>
-              <div style={{ color: mut }}>VAPID_PUBLIC_KEY</div><div style={{ fontWeight: 600, marginBottom: 8, userSelect: 'all' }}>{keys.publicKey}</div>
-              <div style={{ color: mut }}>VAPID_PRIVATE_KEY (Secret)</div><div style={{ fontWeight: 600, userSelect: 'all' }}>{keys.privateKey}</div>
+              <div style={{ color: mut }}>VAPID_PUBLIC_KEY</div><div style={{ fontWeight: 600, marginBottom: 6 }}>{keys.publicKey}</div>
+              <button className="gl-pill" style={{ marginBottom: 12 }} onClick={() => copyKey(keys.publicKey, 'pública')}>Copiar pública</button>
+              <div style={{ color: mut }}>VAPID_PRIVATE_KEY (Secret)</div><div style={{ fontWeight: 600, marginBottom: 6 }}>{keys.privateKey}</div>
+              <button className="gl-pill" onClick={() => copyKey(keys.privateKey, 'privada')}>Copiar privada</button>
             </div>)}
           </div>
 
