@@ -19,7 +19,7 @@ export const daysLeft = (weddingDateStr) => {
 }
 
 // ─── PRIMITIVES ──────────────────────────────────────────────────────────────
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { GlassButton, GlassTabs } from '@/components/liquid-glass'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
 import { GlassSelect } from '@/components/liquid-glass/glass-select'
@@ -188,8 +188,28 @@ export function SecHead({ title, subtitle, action }) {
 }
 
 export function SubTabs({ tabs, active, onChange }) {
+  const box = useRef(null)
+  const drag = useRef(null)
+  // As abas de vidro seguram o gesto de arrastar; aqui o arrasto horizontal rola a faixa.
+  const down = e => { const b = box.current; if (b) drag.current = { x: e.clientX, left: b.scrollLeft, moved: false } }
+  const move = e => {
+    const d = drag.current, b = box.current
+    if (!d || !b) return
+    const dx = e.clientX - d.x
+    if (!d.moved && Math.abs(dx) > 8) d.moved = true
+    if (d.moved) { e.stopPropagation(); b.scrollLeft = d.left - dx }
+  }
+  const up = e => { if (drag.current?.moved) { e.stopPropagation(); const d = drag.current; setTimeout(() => { if (drag.current === d) drag.current = null }, 0) } else drag.current = null }
+  const click = e => { if (drag.current?.moved) { e.stopPropagation(); e.preventDefault() } }
+  // mantém a aba escolhida visível
+  useEffect(() => {
+    const b = box.current; if (!b) return
+    const el = b.querySelector('[aria-checked="true"], [data-state="checked"], [aria-selected="true"]')
+    if (el) { const r = el.getBoundingClientRect(), br = b.getBoundingClientRect(); if (r.left < br.left || r.right > br.right) b.scrollLeft += (r.left + r.right) / 2 - (br.left + br.right) / 2 }
+  }, [active])
   return (
-    <div style={{marginBottom:18,overflowX:'auto',paddingBottom:2}}>
+    <div ref={box} onPointerDownCapture={down} onPointerMoveCapture={move} onPointerUpCapture={up} onPointerCancelCapture={up} onClickCapture={click}
+      style={{marginBottom:18,overflowX:'auto',paddingBottom:2,scrollbarWidth:'none'}}>
       <GlassTabs aria-label="Seções" size="md" value={active} onValueChange={onChange}
         options={tabs.map(t => ({ value:t.id, label:t.label }))} />
     </div>
