@@ -33,7 +33,10 @@ function CompromissosTab() {
   const [form, setForm] = useState(blank)
   const set = k => v => setForm(p => ({ ...p, [k]: v }))
 
-  const CATS = ['Casamento','Saúde','Família','Trabalho','Outros']
+  const BASE_CATS = ['Casamento','Saúde','Família','Trabalho','Outros']
+  const CATS = [...new Set([...BASE_CATS, ...data.map(a => a.category).filter(Boolean), form.category])]
+  const [newCat, setNewCat] = useState('')
+  function addCat() { const c = newCat.trim(); if (!c) return; setForm(p => ({ ...p, category: c })); setNewCat('') }
   const CAT_COLOR = { Casamento:'#E8F0FE', Saúde:'#E8F5ED', Família:'#FEF0E8', Trabalho:'#F0E8FE', Outros:'rgba(14,14,12,.07)' }
   const CAT_TEXT  = { Casamento:'#2A5AC0', Saúde:'#1a7a3e', Família:'#C0603A', Trabalho:'#8A2AC0', Outros:C.muted }
 
@@ -91,7 +94,11 @@ function CompromissosTab() {
           <Segmented options={['Ambos','Erick','Gabi']} value={form.who} onChange={set('who')} />
         </Field>
         <Field label="Categoria">
-          <Segmented options={CATS} value={form.category} onChange={set('category')} />
+          <Segmented wrap options={CATS} value={form.category} onChange={set('category')} />
+          <div style={{ display:'flex', gap:8, marginTop:8 }}>
+            <Input value={newCat} onChange={setNewCat} placeholder="Nova categoria..." onKeyDown={e => e.key === 'Enter' && addCat()} />
+            <Btn variant="secondary" size="sm" onClick={addCat}><Icons.Plus /> Criar</Btn>
+          </div>
         </Field>
         <ModalActions onSave={save} onCancel={() => setOpen(false)} />
       </Modal>
@@ -570,11 +577,27 @@ function ViagensTab() {
 }
 
 // ── Mercado ───────────────────────────────────────────────────────────────────
+const DEF_MARKETS = ['Assaí', 'Atacadão', 'Carrefour']
+const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) && n > 0 ? n : null }
+
 function MercadoTab() {
   const { data, loading, insert, update, remove } = useTable('market_items')
   const [input, setInput] = useState('')
+  const [open, setOpen] = useState(false)
+  const [editId, setEditId] = useState(null)
+  const [form, setForm] = useState({ title: '', category: 'Outros', prices: {} })
+  const [newCat, setNewCat] = useState('')
+  const [markets, setMarkets] = useState(() => {
+    try { const m = JSON.parse(localStorage.getItem('nos_markets')); if (Array.isArray(m) && m.length === 3) return m } catch { /* sem armazenamento */ }
+    return DEF_MARKETS
+  })
+  function setMarket(i, v) {
+    setMarkets(prev => { const n = [...prev]; n[i] = v; try { localStorage.setItem('nos_markets', JSON.stringify(n)) } catch { /* ok */ } return n })
+  }
 
   const CAT_EMOJI = { Laticínios:'🥛', Padaria:'🍞', Carnes:'🥩', Hortifruti:'🥦', Higiene:'🧴', Bebidas:'🧃', Outros:'🛒' }
+  const BASE_CATS = Object.keys(CAT_EMOJI)
+  const CATS = [...new Set([...BASE_CATS, ...data.map(i => i.category).filter(Boolean), form.category])]
   function autoCat(t) {
     const l = t.toLowerCase()
     if (['leite','queijo','iogurte','manteiga'].some(k=>l.includes(k))) return 'Laticínios'
@@ -587,12 +610,33 @@ function MercadoTab() {
   }
   async function add() {
     if (!input.trim()) return
-    await insert({ title: input.trim(), category: autoCat(input), done: false })
+    const { error } = await insert({ title: input.trim(), category: autoCat(input), done: false })
+    if (error) { alert('Não consegui adicionar o item: ' + error.message); return }
     setInput('')
   }
+  function openItem(item) {
+    setForm({ title: item.title || '', category: item.category || 'Outros', prices: { ...(item.prices || {}) } })
+    setEditId(item.id); setNewCat(''); setOpen(true)
+  }
+  function addCat() { const c = newCat.trim(); if (!c) return; setForm(p => ({ ...p, category: c })); setNewCat('') }
+  const setPrice = i => v => setForm(p => ({ ...p, prices: { ...p.prices, [i]: v } }))
+  const avg = prices => {
+    const vals = [0,1,2].map(i => num(prices?.[i])).filter(v => v !== null)
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null
+  }
+  async function save() {
+    if (!form.title.trim()) return
+    const prices = {}; [0,1,2].forEach(i => { const n = num(form.prices[i]); if (n !== null) prices[i] = n })
+    const { error } = await update(editId, { title: form.title.trim(), category: form.category, prices })
+    if (error) { alert('Não consegui salvar o item: ' + error.message + '\n(Se for sobre a coluna "prices", rode o schema_mercado.sql no Supabase.)'); return }
+    setOpen(false); setEditId(null)
+  }
+
   const pending = data.filter(i => !i.done)
   const done    = data.filter(i =>  i.done)
   const cats    = [...new Set(pending.map(i => i.category))]
+  const mediaTxt = item => { const m = avg(item.prices); return m === null ? null : brl(m) }
+  const iconBtn = { background:'none', border:'none', cursor:'pointer', color:C.muted, padding:4, lineHeight:0 }
 
   return (
     <>
@@ -615,8 +659,12 @@ function MercadoTab() {
               {pending.filter(i => i.category === cat).map((item, idx, arr) => (
                 <div key={item.id} style={{ display:'flex', alignItems:'center', gap:12, padding:'11px 16px', borderBottom: idx<arr.length-1?`1px solid ${C.border}`:'none' }}>
                   <Checkbox checked={false} onChange={() => update(item.id, { done: true })} />
-                  <span style={{ flex:1, fontSize:13, fontWeight:600 }}>{item.title}</span>
-                  <button onClick={() => remove(item.id)} style={{ background:'none', border:'none', cursor:'pointer', color:C.muted, padding:4, lineHeight:0 }}><Icons.Trash /></button>
+                  <div onClick={() => openItem(item)} style={{ flex:1, cursor:'pointer' }}>
+                    <div style={{ fontSize:13, fontWeight:600 }}>{item.title}</div>
+                    {mediaTxt(item) && <div style={{ fontSize:11, color:C.muted }}>média {mediaTxt(item)}</div>}
+                  </div>
+                  <button onClick={() => openItem(item)} title="Editar" aria-label="Editar item" style={iconBtn}><Icons.Edit /></button>
+                  <button onClick={() => remove(item.id)} title="Excluir" aria-label="Excluir item" style={iconBtn}><Icons.Trash /></button>
                 </div>
               ))}
             </Card>
@@ -628,13 +676,38 @@ function MercadoTab() {
             {done.map((item,i) => (
               <div key={item.id} style={{ display:'flex', alignItems:'center', gap:12, padding:'11px 16px', borderBottom: i<done.length-1?`1px solid ${C.border}`:'none', background:'rgba(14,14,12,.02)' }}>
                 <Checkbox checked onChange={() => update(item.id, { done: false })} />
-                <span style={{ flex:1, fontSize:13, fontWeight:600, color:C.muted, textDecoration:'line-through' }}>{item.title}</span>
+                <span onClick={() => openItem(item)} style={{ flex:1, fontSize:13, fontWeight:600, color:C.muted, textDecoration:'line-through', cursor:'pointer' }}>{item.title}</span>
+                <button onClick={() => openItem(item)} title="Editar" aria-label="Editar item" style={iconBtn}><Icons.Edit /></button>
               </div>
             ))}
           </Card>
         </>}
         {data.length === 0 && <Empty icon="🛒" title="Lista vazia" subtitle="Adicione itens acima" />}
       </>}
+
+      <Modal open={open} onClose={() => setOpen(false)} title="Editar item">
+        <Field label="Produto"><Input value={form.title} onChange={v => setForm(p => ({ ...p, title: v }))} /></Field>
+        <Field label="Categoria">
+          <Segmented wrap options={CATS} value={form.category} onChange={v => setForm(p => ({ ...p, category: v }))} />
+          <div style={{ display:'flex', gap:8, marginTop:8 }}>
+            <Input value={newCat} onChange={setNewCat} placeholder="Nova categoria..." onKeyDown={e => e.key === 'Enter' && addCat()} />
+            <Btn variant="secondary" size="sm" onClick={addCat}><Icons.Plus /> Criar</Btn>
+          </div>
+        </Field>
+        <Field label="Preço nos 3 mercados (você digita; o nome do mercado também é editável)">
+          {[0,1,2].map(i => (
+            <div key={i} style={{ display:'flex', gap:8, marginBottom:8 }}>
+              <Input value={markets[i]} onChange={v => setMarket(i, v)} style={{ flex:1 }} />
+              <Input value={form.prices[i] ?? ''} onChange={setPrice(i)} placeholder="R$ 0,00" type="text" style={{ flex:1 }} />
+            </div>
+          ))}
+          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'10px 14px', borderRadius:14, background:'rgba(14,14,12,.05)', fontSize:13, fontWeight:800 }}>
+            <span>Média</span>
+            <span>{avg(form.prices) === null ? '—' : brl(avg(form.prices))}</span>
+          </div>
+        </Field>
+        <ModalActions onSave={save} onCancel={() => setOpen(false)} />
+      </Modal>
     </>
   )
 }
