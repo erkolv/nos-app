@@ -208,7 +208,7 @@ export function SubTabs({ tabs, active, onChange }) {
     if (el) { const r = el.getBoundingClientRect(), br = b.getBoundingClientRect(); if (r.left < br.left || r.right > br.right) b.scrollLeft += (r.left + r.right) / 2 - (br.left + br.right) / 2 }
   }, [active])
   return (
-    <div ref={box} onPointerDownCapture={down} onPointerMoveCapture={move} onPointerUpCapture={up} onPointerCancelCapture={up} onClickCapture={click}
+    <div ref={box} className="subtabs-scroll" onPointerDownCapture={down} onPointerMoveCapture={move} onPointerUpCapture={up} onPointerCancelCapture={up} onClickCapture={click}
       style={{marginBottom:18,overflowX:'auto',paddingBottom:2,scrollbarWidth:'none'}}>
       <GlassTabs aria-label="Seções" size="md" value={active} onValueChange={onChange}
         options={tabs.map(t => ({ value:t.id, label:t.label }))} />
