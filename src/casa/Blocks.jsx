@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Hls from 'hls.js'
 import qrcode from 'qrcode-generator'
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassButton, GlassSlideToConfirm } from '@/components/liquid-glass'
 import { C, Modal, Toggle } from '../components/ui'
 import { casaApi, hashPin, WMO, PIN_LEN, setKiosk } from '../lib/casa'
 import { WxArt, WX_BG, wxKind, isDay } from './Wx'
@@ -80,6 +80,7 @@ export function SegurancaCard({ devices, house, reload, toast, devErr }) {
   const g = gateOf(devices), cams = camsOf(devices)
   const [cam, setCam] = useState(null)
   const [pin, setPin] = useState(false)
+  const wait = useRef(null) // resolve/reject do deslize enquanto o código é digitado
   if (!g && !cams.length) {
     return (
       <Tile>
@@ -99,6 +100,7 @@ export function SegurancaCard({ devices, house, reload, toast, devErr }) {
       return true
     } catch (e) { return e.message }
   }
+  function cancelPin() { setPin(false); wait.current?.rej(new Error('cancelado')); wait.current = null }
   return (
     <Tile>
       <div style={{ ...lab, display: 'flex', alignItems: 'center', gap: 10 }}><span style={{ color: 'rgba(17,17,17,.5)', display: 'grid' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg></span>Segurança</div>
@@ -108,7 +110,21 @@ export function SegurancaCard({ devices, house, reload, toast, devErr }) {
             <div style={{ fontSize: 24, fontWeight: 600, color: st.c, letterSpacing: '-.01em' }}>{g.name} {st.t}</div>
             <div style={{ fontSize: 13.5, color: 'rgba(17,17,17,.5)', marginTop: 6 }}>{g.online ? (g.aberto == null ? 'Sem sensor de estado configurado' : 'Lido pelo sensor do portão') : 'Sem conexão com o portão'}</div>
           </div>
-          <Btn disabled={!g.online} onClick={() => (house.pin_hash ? setPin(true) : toast('Crie o código de segurança em Ajustes da casa'))}>{I.unlock}Abrir portão</Btn>
+        </div>
+      )}
+      {g && (
+        <div style={{ marginTop: 16, marginBottom: cams.length ? 16 : 0 }}>
+          {/* o deslize é o gesto; o código de segurança continua obrigatório e é conferido no servidor */}
+          <GlassSlideToConfirm
+            size="md" fillClassName="bg-neutral-900 text-white" disabled={!g.online}
+            pendingLabel="Digite o código" successLabel="Portão acionado" errorLabel="Cancelado, deslize de novo" resetAfter={3200}
+            onConfirm={() => new Promise((res, rej) => {
+              if (!house.pin_hash) { toast('Crie o código de segurança em Ajustes da casa'); rej(new Error('sem código')); return }
+              wait.current = { res, rej }; setPin(true)
+            })}
+          >
+            Deslize para abrir o portão
+          </GlassSlideToConfirm>
         </div>
       )}
       {cams.length > 0 && (
@@ -123,8 +139,8 @@ export function SegurancaCard({ devices, house, reload, toast, devErr }) {
         </div>
       )}
       {cam && <CamModal cam={cam} onClose={() => setCam(null)} />}
-      <Modal open={pin} onClose={() => setPin(false)}>
-        <PinPad title="Abrir o portão" onCancel={() => setPin(false)} onDone={async (code) => { if ((await hashPin(code)) !== house.pin_hash) return 'Código incorreto'; const r = await abrir(code); if (r === true) setPin(false); return r }} />
+      <Modal open={pin} onClose={cancelPin}>
+        <PinPad title="Abrir o portão" onCancel={cancelPin} onDone={async (code) => { if ((await hashPin(code)) !== house.pin_hash) return 'Código incorreto'; const r = await abrir(code); if (r === true) { setPin(false); wait.current?.res(); wait.current = null } return r }} />
       </Modal>
     </Tile>
   )
