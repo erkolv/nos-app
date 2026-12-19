@@ -115,7 +115,3 @@ body::before { content:''; position:fixed; inset:-15%; z-index:-1; filter:blur(1
 
 /* O vidro (kit Liquid Glass) curva o que está atrás: a cor de fundo do app */
 :root { --glass-surface: #E9EAEE; }
-
-/* abas rolam para o lado com o dedo: a lente de vidro prendia o gesto (touch-action: pan-y) */
-.subtabs-scroll, .subtabs-scroll * { touch-action: pan-x pan-y !important; }
-.subtabs-scroll::-webkit-scrollbar { display: none; }
